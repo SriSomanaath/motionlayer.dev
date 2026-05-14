@@ -1,0 +1,221 @@
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-ring: var(--ring);
+  --color-page: var(--page-bg);
+  --color-canvas: var(--canvas-bg);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+:root {
+  --background: oklch(99% 0 0);
+  --foreground: oklch(14% 0 0);
+  --card: oklch(100% 0 0);
+  --card-foreground: oklch(14% 0 0);
+  --muted: oklch(96% 0 0);
+  --muted-foreground: oklch(45% 0 0);
+  --subtle: oklch(97% 0 0);
+  --subtle-foreground: oklch(35% 0 0);
+  --border: oklch(0% 0 0 / 0.08);
+  --border-strong: oklch(0% 0 0 / 0.14);
+  --accent: oklch(94% 0 0);
+  --accent-foreground: oklch(14% 0 0);
+  --primary: oklch(14% 0 0);
+  --primary-foreground: oklch(99% 0 0);
+  --success: oklch(60% 0.16 145);
+  --warning: oklch(70% 0.17 70);
+  --ring: oklch(60% 0.16 250);
+  /* page-in-canvas layout */
+  --page-bg: oklch(97% 0 0);
+  --canvas-bg: oklch(100% 0 0);
+}
+
+.dark {
+  --background: oklch(12% 0 0);
+  --foreground: oklch(98% 0 0);
+  --card: oklch(15% 0 0);
+  --card-foreground: oklch(98% 0 0);
+  --muted: oklch(20% 0 0);
+  --muted-foreground: oklch(65% 0 0);
+  --subtle: oklch(17% 0 0);
+  --subtle-foreground: oklch(72% 0 0);
+  --border: oklch(100% 0 0 / 0.07);
+  --border-strong: oklch(100% 0 0 / 0.14);
+  --accent: oklch(22% 0 0);
+  --accent-foreground: oklch(98% 0 0);
+  --primary: oklch(98% 0 0);
+  --primary-foreground: oklch(14% 0 0);
+  --success: oklch(70% 0.18 145);
+  --warning: oklch(78% 0.18 70);
+  --ring: oklch(72% 0.16 250);
+  /* page-in-canvas layout — page darker, canvas lifted */
+  --page-bg: oklch(10% 0 0);
+  --canvas-bg: oklch(15% 0 0);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    text-size-adjust: 100%;
+    color-scheme: light dark;
+    height: 100%;
+  }
+  body {
+    background: var(--page-bg);
+    color: var(--foreground);
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: "ss01", "cv11", "cv01";
+    height: 100%;
+    overflow: hidden;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--ring) 22%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  *:focus:not(:focus-visible) {
+    outline: none;
+  }
+  /* Shiki output */
+  pre code.shiki {
+    display: block;
+    padding: 0;
+    background: transparent !important;
+  }
+  pre code.shiki span {
+    font-family: var(--font-mono), ui-monospace, monospace;
+  }
+}
+
+@keyframes easing-slide {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 8px);
+  }
+}
+
+/* Sandpack — full bleed inside our practice route container.
+   Sandpack's defaults (border-radius, min-width 350px on stacks, flex-wrap)
+   leave a dead band on the right at wide viewports. Force it to fill. */
+.sp-wrapper {
+  width: 100% !important;
+  height: 100% !important;
+}
+.sp-layout {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  flex-wrap: nowrap !important;
+  background: var(--background) !important;
+}
+.sp-stack {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+}
+.sp-preview-container,
+.sp-preview-iframe,
+.sp-cm,
+.sp-code-editor {
+  flex: 1 1 0% !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+}
+.sp-stack + .sp-stack {
+  border-left: 1px solid var(--border) !important;
+}
+@media (max-width: 767px) {
+  .sp-layout {
+    flex-direction: column !important;
+  }
+  .sp-stack {
+    height: 50% !important;
+    min-height: 240px !important;
+    flex: 1 1 50% !important;
+  }
+  .sp-stack + .sp-stack {
+    border-left: 0 !important;
+    border-top: 1px solid var(--border) !important;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 3px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle at 50% 50%, oklch(100% 0 0 / 0.015), transparent 70%);
+    z-index: 0;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
