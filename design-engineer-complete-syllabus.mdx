@@ -1,0 +1,2931 @@
+# The Complete Design Engineer Syllabus
+## From zero to Rauno-level — 60 lessons, 12 months
+
+**Platform:** uicraft.dev
+**Author:** Ruhith (Sri Somanaath G)
+**Total lessons:** 60
+**Cadence:** 1 lesson/week
+**Duration:** 12 months
+**Bar:** Complete this → you can build anything Rauno, Emil, or Jakub ships. And get hired to do it.
+
+---
+
+## How every lesson is structured
+
+Every single lesson follows this exact format — no exceptions:
+
+1. **The hook** — one sentence that makes you feel something before you learn anything
+2. **The concept** — 3–5 minute plain-language explanation. No jargon without definition.
+3. **The interactive demo** — a playground you can break, tweak, and explore live
+4. **The deep dive** — the why behind the what. Physics, psychology, history.
+5. **The code** — production-ready, copy-paste source with annotations
+6. **The challenge** — you BUILD something from scratch. No hints. You post it publicly on X.
+7. **The bar** — what a passing submission looks like vs a great one
+
+The challenge is non-negotiable. No reps = no growth. Every challenge gets posted publicly. That's how you build an audience while learning.
+
+---
+
+## The learning philosophy
+
+**Taste is not innate. It is trained.**
+
+Rauno spent 15 hours a day writing code when he started. Emil rebuilt every animation he admired from scratch. Jakub obsesses over details for an unreasonable amount of time. The common thread: repetition + reflection + public feedback.
+
+This syllabus gives you the right reps, in the right order, with public accountability baked in.
+
+**The three stages every design engineer goes through:**
+
+1. **Seeing** — you notice good UI but can't explain why (Lessons 1–10)
+2. **Understanding** — you can explain why and start to replicate it (Lessons 11–30)
+3. **Feeling** — you instinctively know when something is wrong before you can articulate it (Lessons 31–50)
+
+You cannot skip stages. The syllabus is ordered to move you through them.
+
+---
+
+## Phase 1 — Learning to See (Weeks 1–8)
+> Train your eye before you train your hand. You cannot build what you cannot see.
+
+---
+
+### Lesson 01 — Why interfaces feel good or bad
+
+**Hook:** Two interfaces. Same features. One feels like a toy, one feels like a tool. Why?
+
+**Concept:**
+Perceived quality is real. It is not subjective. It is the accumulated result of hundreds of small decisions — timing, spacing, color, motion — that compound into a feeling. Great design is invisible because it removes friction so completely that you stop noticing the interface and start experiencing the product.
+
+**Key concepts:**
+- Perceived quality vs actual quality — they are different things
+- The compound effect of small decisions
+- Why "I can't explain why but it feels better" is a valid and trainable instinct
+- The vocabulary of interface quality: responsive, alive, trustworthy, precise
+
+**Interactive demo:**
+Two identical card components side by side. Same content, same features. One has wrong defaults across every dimension. Toggle between them. No labels explaining what's wrong — students must find it.
+
+**Deep dive:**
+The psychology of perceived quality. Why users trust products that feel polished even before they've used the features. The connection between craft and perceived reliability.
+
+**Challenge:**
+Find 3 interfaces in your daily life — one that feels great, one that feels fine, one that feels bad. Screenshot each. Write 2 sentences for each explaining what contributes to the feeling. Post on X with #uicraft.
+
+**The bar:**
+Passing = you identified something specific (not "it looks clean"). Great = you identified something most people wouldn't consciously notice.
+
+**Tools:** Observation only
+**Time:** 5 min read + 20 min challenge
+
+---
+
+### Lesson 02 — The anatomy of a micro-interaction
+
+**Hook:** Every interaction that has ever delighted you had the same 4 parts. Most UIs only implement 1.
+
+**Concept:**
+Dan Saffer's framework: trigger, rules, feedback, loops and modes. Every micro-interaction — a like button, a form submit, a drag-and-drop — has all four. Most developers implement the rule (what happens) and ignore the feedback (how the UI communicates it). That gap is where polish lives.
+
+**Key concepts:**
+- Trigger: what initiates the interaction (user action or system event)
+- Rules: what happens as a result — the logic
+- Feedback: how the UI communicates the result to the user
+- Loops and modes: what changes about the interaction over time or repeated use
+- The gap between rule and feedback is where most UIs fail
+
+**Interactive demo:**
+A like button with all 4 layers visually annotated. Click it and watch each layer activate in sequence, highlighted and labeled. Students can isolate each layer to see it in action.
+
+**Deep dive:**
+Why feedback is the most neglected layer. The psychological need for confirmation. How feedback timing affects perceived responsiveness even when the underlying speed is identical.
+
+**Code:**
+```jsx
+// A like button that implements all 4 layers
+function LikeButton() {
+  const [liked, setLiked] = useState(false)
+  const [count, setCount] = useState(142)
+
+  // Trigger: onClick
+  // Rule: toggle liked state, increment/decrement count
+  // Feedback: icon change + count animation + scale pulse
+  // Loop: undo is always available (toggle back)
+
+  return (
+    <motion.button
+      onClick={() => {
+        setLiked(!liked)
+        setCount(liked ? count - 1 : count + 1)
+      }}
+      whileTap={{ scale: 0.92 }}
+    >
+      <motion.div
+        animate={{ scale: liked ? [1, 1.3, 1] : 1 }}
+        transition={{ type: "spring", stiffness: 400, damping: 20 }}
+      >
+        <HeartIcon filled={liked} />
+      </motion.div>
+      <AnimatedCount value={count} />
+    </motion.button>
+  )
+}
+```
+
+**Challenge:**
+Pick any button in a product you use daily. Map its 4 layers on paper. Which layers are missing or weak? Rebuild it with all 4 layers properly implemented. Post the before/after on X.
+
+**The bar:**
+Passing = all 4 layers present. Great = the feedback layer has clear timing design — not just "it changes color."
+
+**Tools:** HTML, CSS, basic React
+**Time:** 6 min read + 45 min challenge
+
+---
+
+### Lesson 03 — Duration — the hidden dimension of quality
+
+**Hook:** 100ms feels instant. 500ms feels broken. The difference is everything.
+
+**Concept:**
+Duration is the most impactful animation property and the least understood. Human perception has hard thresholds: below 100ms feels instant, 100–300ms feels responsive, 300–500ms is noticeable, above 500ms feels slow. But duration alone is meaningless — it interacts with easing, distance, and element size.
+
+**Key concepts:**
+- The 100ms threshold: below this, users perceive no delay
+- The 300ms sweet spot for most UI transitions
+- Duration scales with distance: a 400px movement needs more time than a 10px one
+- Duration scales with element size: large elements need more time to feel natural
+- When slow is intentional: emphasis, weight, importance
+- Never use the same duration for everything — it flattens hierarchy
+
+**Interactive demo:**
+A button with a live duration slider (50ms → 1000ms). Labels that appear at each range: "imperceptible" / "just right" / "noticeable" / "feels broken." Students drag to feel each threshold cross.
+
+**Deep dive:**
+The neuroscience of time perception. Why the same duration feels different depending on context. The Disney principle of "slow in and slow out" and its connection to duration decisions.
+
+**Code:**
+```css
+/* Duration scale — use these, don't invent new ones */
+--duration-instant: 80ms;   /* hover states, immediate feedback */
+--duration-fast: 150ms;     /* small element transitions */
+--duration-normal: 250ms;   /* standard UI transitions */
+--duration-slow: 400ms;     /* large elements, emphasis */
+--duration-deliberate: 600ms; /* onboarding, important moments */
+```
+
+**Challenge:**
+Take a component you've built previously. Go through every transition/animation and consciously set each duration using the scale above. Document why you chose each value. Post the before/after.
+
+**The bar:**
+Passing = different durations for different interaction types. Great = you can articulate why each duration was chosen.
+
+**Tools:** CSS transitions, JavaScript
+**Time:** 5 min read + 30 min challenge
+
+---
+
+### Lesson 04 — Easing — why linear motion looks dead
+
+**Hook:** Everything in nature accelerates and decelerates. Linear motion is a lie.
+
+**Concept:**
+Easing curves define the velocity profile of an animation over time. Linear means constant velocity — no object in nature moves this way. ease-out (fast start, slow end) is the most natural for UI elements entering the screen. ease-in (slow start, fast exit) is for elements leaving. The cubic-bezier function is the tool for expressing any curve.
+
+**Key concepts:**
+- Linear: mechanical, artificial, wrong for almost everything
+- ease-out: enters fast, settles slowly — most natural for appearing elements
+- ease-in: starts slow, exits fast — correct for disappearing elements
+- ease-in-out: smooth start and end — for elements moving between positions
+- cubic-bezier(x1, y1, x2, y2): the mathematical expression of any curve
+- The Chrome DevTools curve editor: your most important tool
+
+**Interactive demo:**
+Four balls, each using a different easing, moving across the screen simultaneously. Click to replay. The Bezier curve is drawn beneath each one, animating in sync with the ball.
+
+**Deep dive:**
+The Disney 12 principles: "slow in and slow out" directly maps to easing. Why Pixar's animators spent weeks on single curve decisions. The relationship between easing and perceived weight.
+
+**Code:**
+```css
+/* Your easing toolkit */
+--ease-out: cubic-bezier(0.16, 1, 0.3, 1);      /* elements entering */
+--ease-in: cubic-bezier(0.7, 0, 0.84, 0);         /* elements leaving */
+--ease-in-out: cubic-bezier(0.83, 0, 0.17, 1);    /* elements repositioning */
+--ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1); /* playful overshoot */
+```
+
+**Challenge:**
+Go to cubic-bezier.com. Spend 20 minutes creating your own custom easing curve. Build a component that uses it. Explain in your post why this curve felt right for this component.
+
+**The bar:**
+Passing = custom curve used correctly. Great = you articulated the relationship between the curve shape and the feeling it creates.
+
+**Tools:** CSS transitions, cubic-bezier
+**Time:** 7 min read + 40 min challenge
+
+---
+
+### Lesson 05 — Spring physics — why iOS feels alive
+
+**Hook:** CSS easing is a fixed curve. Spring physics responds to velocity. That difference is everything.
+
+**Concept:**
+Springs are fundamentally different from easing curves. An easing curve is predetermined — it always takes the same path in the same time. A spring responds to the velocity of the element — if you interrupt it mid-animation, it calculates a new path from its current position and velocity. This responsiveness is why iOS feels alive and most web UIs feel scripted.
+
+**Key concepts:**
+- Stiffness: how strong the spring pulls back (100 = loose, 800 = snappy)
+- Damping: how quickly oscillation dies (10 = bouncy, 40 = no bounce)
+- Mass: how heavy the element feels (0.5 = light, 2 = heavy)
+- Interruption: springs handle mid-animation reversal gracefully — easing doesn't
+- When NOT to use springs: progress bars, loading indicators, anything with a known endpoint
+
+**Interactive demo:**
+A drawer component. Toggle between CSS ease-out and Framer Motion spring. Sliders for stiffness, damping, mass. An "interrupt" button that reverses the animation mid-flight — watch the spring recover naturally while ease-out resets.
+
+**Deep dive:**
+The actual physics of a mass-spring-damper system. How Apple's UIKit springs work. Why the interruption behavior is the key to feeling "alive."
+
+**Code:**
+```jsx
+// Spring presets — start here, tune from these
+const springs = {
+  gentle: { type: "spring", stiffness: 200, damping: 25, mass: 1 },
+  snappy: { type: "spring", stiffness: 400, damping: 30, mass: 1 },
+  bouncy: { type: "spring", stiffness: 600, damping: 20, mass: 1 },
+  heavy:  { type: "spring", stiffness: 300, damping: 35, mass: 2 },
+}
+
+// Usage
+<motion.div
+  animate={{ x: isOpen ? 0 : -300 }}
+  transition={springs.snappy}
+/>
+```
+
+**Challenge:**
+Rebuild the iOS Messages app bubble send animation using spring physics. The message should spring into position from the bottom. Post the result. Then try interrupting it — send a new message before the first one finishes animating.
+
+**The bar:**
+Passing = spring animation that feels natural. Great = interruption handled gracefully, no visual glitch.
+
+**Tools:** Framer Motion, React
+**Time:** 8 min read + 60 min challenge
+
+---
+
+### Lesson 06 — Color systems — building a palette that breathes
+
+**Hook:** Most devs pick colors. Design engineers build color systems.
+
+**Concept:**
+A color system is a set of rules that generates every color in your UI from a small number of decisions. OKLCH (Oklab Lightness Chroma Hue) is the modern standard — it is perceptually uniform, meaning equal changes in L/C/H produce equal perceived changes in the color. HSL lies at the extremes of the color wheel. OKLCH tells the truth everywhere.
+
+**Key concepts:**
+- OKLCH: L (0–1 lightness), C (0–0.4 chroma/saturation), H (0–360 hue)
+- Perceptual uniformity: oklch(60% 0.2 30) and oklch(60% 0.2 200) have the same perceived lightness
+- Building a scale: 9 stops from oklch(98%) to oklch(10%) with the same hue and chroma
+- One hue → full light and dark mode system
+- The grey mud problem in HSL: gradients through opposite hues go through grey
+- CSS support: `oklch()` is supported in all modern browsers
+
+**Interactive demo:**
+Hue slider (0–360°) generates a full OKLCH palette live. Shows the 9-stop scale, CSS variable output, and a preview on a real card component. Compare button reveals the HSL equivalent — the grey mud at the edges becomes visible.
+
+**Deep dive:**
+The history of color spaces: sRGB → HSL → OKLCH. Why Björn Ottosson created Oklab. Why the CSS Working Group chose OKLCH. The future: P3 and Rec2020 color gamuts.
+
+**Code:**
+```css
+/* A complete color system from one hue */
+:root {
+  --hue: 250; /* change this one value to retheme everything */
+
+  --color-50:  oklch(98% 0.01 var(--hue));
+  --color-100: oklch(93% 0.04 var(--hue));
+  --color-200: oklch(85% 0.08 var(--hue));
+  --color-400: oklch(70% 0.14 var(--hue));
+  --color-600: oklch(55% 0.18 var(--hue));
+  --color-800: oklch(35% 0.14 var(--hue));
+  --color-900: oklch(20% 0.08 var(--hue));
+}
+```
+
+**Challenge:**
+Build a complete color system for a fictional SaaS product using OKLCH. One primary hue, one accent hue, one neutral. Generate the full scale. Apply it to a card, button, and badge. Post the result with the OKLCH values used.
+
+**The bar:**
+Passing = consistent scale with correct lightness steps. Great = dark mode variant also generated from the same hues with adjusted chroma.
+
+**Tools:** CSS custom properties, OKLCH
+**Time:** 9 min read + 60 min challenge
+
+---
+
+### Lesson 07 — Typography — the invisible grid
+
+**Hook:** Bad typography is invisible. Great typography is too — but in a completely different way.
+
+**Concept:**
+Typography is the single most impactful design decision in any UI. A type system has four dimensions: scale, weight, line-height, and tracking. Each dimension has rules. Most developers touch one (font-size) and ignore the other three. The result is text that technically works but never feels right.
+
+**Key concepts:**
+- Type scale: base × ratio. Major Third (1.25×) for UI, Minor Third (1.2×) for dense UIs
+- Line height: 1.5–1.7 for body, 1.1–1.2 for headings, 1.0 for single-line labels
+- Letter spacing: 0 for body, -0.02em to -0.04em for large headings, +0.05em for small caps/labels only
+- Measure: 60–75 characters per line for optimal reading
+- Weight contrast: two weights maximum — 400 regular, 500 or 600 medium
+- Font pairing: one family, two weights is almost always better than two families
+
+**Interactive demo:**
+A paragraph with sliders for font-size (12–24px), line-height (1.0–2.2), letter-spacing (-0.05em to 0.1em), and line width (30–90ch). A green zone indicator shows when each value is in the optimal range.
+
+**Deep dive:**
+The history of typographic measure — from Gutenberg's Bible to CSS ch units. Why the human eye fatigues when line length exceeds 75 characters. The relationship between line-height and x-height.
+
+**Code:**
+```css
+/* A complete type system */
+:root {
+  --text-xs:   0.75rem;  /* 12px — labels, captions */
+  --text-sm:   0.875rem; /* 14px — secondary text */
+  --text-base: 1rem;     /* 16px — body */
+  --text-lg:   1.25rem;  /* 20px — large body */
+  --text-xl:   1.5rem;   /* 24px — small heading */
+  --text-2xl:  1.875rem; /* 30px — heading */
+  --text-3xl:  2.25rem;  /* 36px — large heading */
+  --text-4xl:  3rem;     /* 48px — display */
+
+  --leading-tight:  1.2;
+  --leading-normal: 1.6;
+  --leading-loose:  1.8;
+
+  --tracking-tight:  -0.03em;
+  --tracking-normal: 0;
+  --tracking-wide:   0.05em;
+}
+```
+
+**Challenge:**
+Take any plain HTML page. Implement a full type system using only CSS — no frameworks. Every text element should use the scale. Body text should pass the 60–75 char measure rule. Post before/after screenshots.
+
+**The bar:**
+Passing = consistent scale applied throughout. Great = letter-spacing adjusted per text size (tight on large, normal on body, wide on labels).
+
+**Tools:** CSS
+**Time:** 7 min read + 45 min challenge
+
+---
+
+### Lesson 08 — Spacing — the hardest soft skill in UI
+
+**Hook:** The space between things communicates as much as the things themselves.
+
+**Concept:**
+Spacing is the most underrated dimension of UI quality. Generous internal spacing (padding) signals premium. Consistent external spacing (margin/gap) signals organization. The 8pt grid gives you a system — every spacing value is a multiple of 8. Optical centering explains why mathematically centered elements feel off-center.
+
+**Key concepts:**
+- 8pt grid: 4, 8, 12, 16, 24, 32, 48, 64, 96 — no other values
+- Internal spacing (padding): bigger than you think, always
+- External spacing (gap/margin): relationship signal — closer = related, farther = separate
+- Optical centering: icons and symbols have visual centers that differ from geometric centers
+- Breathing room: generous padding is a premium signal
+- Density spectrum: information density is a product decision, not a mistake
+
+**Interactive demo:**
+A card component with a spacing multiplier (0.5× to 2.5× base). All internal padding scales proportionally. Side-by-side with a "wrong" version using inconsistent, non-grid values. The difference is immediate.
+
+**Deep dive:**
+Why the 8pt grid works: screens are divisible by 8, most icons are designed on 8pt grids, 8pt spacing aligns to pixel boundaries on all common screen densities.
+
+**Code:**
+```css
+/* The 8pt spacing scale */
+:root {
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+}
+```
+
+**Challenge:**
+Audit a UI you've built. Find every spacing value that isn't on the 8pt grid. Fix them all. Document which changes had the biggest visual impact and why. Post before/after.
+
+**The bar:**
+Passing = all spacing on the 8pt grid. Great = you identified at least one instance where optical centering required a non-grid value and explained why.
+
+**Tools:** CSS
+**Time:** 6 min read + 45 min challenge
+
+---
+
+## Phase 2 — Core Motion Craft (Weeks 9–20)
+> The eye is trained. Now build interactions that feel intentional.
+
+---
+
+### Lesson 09 — Hover states — the first moment of polish
+
+**Hook:** A button with no hover state is a broken promise.
+
+**Concept:**
+The hover state is the first interaction signal a UI sends. It tells the user "this is clickable, I see you, I will respond." Most hover states change only color. Great hover states combine multiple signals simultaneously: scale, color, border, shadow, and timing. The asymmetry rule: hover in fast (100ms), hover out slower (200ms) — mirrors how human attention works.
+
+**Key concepts:**
+- The minimum hover state: color + cursor — never less than this
+- Scale: 1.02 for subtle, 1.05 for cards, never above 1.08
+- The asymmetry rule: in at 100ms ease-out, out at 200ms ease-in
+- Background fill sweep: direction matters (left to right = forward, bottom to top = rising)
+- Border reveal on hover: adds dimension without scale
+- cursor: pointer — mandatory for all interactive elements, always
+
+**Interactive demo:**
+8 hover pattern gallery. Students hover each one. Labels explain the technique. Timing slider shows the asymmetry rule on/off.
+
+**Code:**
+```css
+.button {
+  transition: 
+    transform 100ms var(--ease-out),
+    background 100ms var(--ease-out),
+    border-color 100ms var(--ease-out);
+}
+
+.button:hover {
+  transform: scale(1.02);
+  background: var(--color-100);
+  border-color: var(--color-400);
+}
+
+/* Slower out than in */
+.button:not(:hover) {
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-in);
+}
+```
+
+**Challenge:**
+Build a navigation menu where every item has a distinctly designed hover state — not just color change. Each item should use a different technique. Post the result.
+
+**The bar:**
+Passing = multiple techniques used. Great = asymmetric timing implemented and each technique matches the semantic weight of its element.
+
+**Tools:** CSS, Framer Motion
+**Time:** 7 min read + 45 min challenge
+
+---
+
+### Lesson 10 — Loading states — designing for latency
+
+**Hook:** The 400ms between click and response is a design surface, not dead time.
+
+**Concept:**
+Loading states communicate that the system is working and set expectations for how long the wait will be. Skeleton screens outperform spinners for content loading because they maintain layout stability and set spatial expectations. The perceived performance trick: a well-designed skeleton makes a 600ms load feel like 300ms.
+
+**Key concepts:**
+- Skeleton screens: maintain layout, show shape of incoming content
+- Spinners: only for truly indeterminate operations (background processes)
+- Progress bars: only when actual progress can be measured
+- Optimistic UI: assume success, roll back on failure — fastest perceived performance
+- The 300ms rule: show nothing for operations under 300ms — flashing states feel broken
+- Pulse animation: slow (2s), low contrast — never fast or high contrast
+
+**Interactive demo:**
+A feed of 3 cards with a "fetch" button. Fast (200ms) and slow (1200ms) latency toggle. Skeleton → content transition with a layout animation.
+
+**Code:**
+```jsx
+// The skeleton component
+function Skeleton({ className }) {
+  return (
+    <div
+      className={cn("animate-pulse bg-gray-100 rounded", className)}
+      style={{ animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite" }}
+    />
+  )
+}
+
+// The content reveal
+<AnimatePresence mode="wait">
+  {isLoading ? (
+    <motion.div key="skeleton" exit={{ opacity: 0 }}>
+      <Skeleton className="h-4 w-3/4" />
+    </motion.div>
+  ) : (
+    <motion.div key="content" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      {content}
+    </motion.div>
+  )}
+</AnimatePresence>
+```
+
+**Challenge:**
+Build a GitHub-style profile card that loads with a skeleton state. The transition from skeleton to content should use a layout animation so nothing jumps. Post the result with both fast and slow latency demonstrated.
+
+**The bar:**
+Passing = skeleton present, smooth reveal. Great = layout animation prevents any content jump, and the skeleton accurately reflects the shape of the loaded content.
+
+**Tools:** Framer Motion, React
+**Time:** 8 min read + 60 min challenge
+
+---
+
+### Lesson 11 — Button feedback — designing the press
+
+**Hook:** The best button you've ever pressed — what made it feel that good?
+
+**Concept:**
+The active/press state is the most neglected interaction state in web UI. A button that has no press feedback feels like pushing a wall. The active state should feel physical — the element compresses, darkens, and responds with immediate feedback. The 80ms rule: active state feedback must appear within 80ms or the interaction feels broken.
+
+**Key concepts:**
+- Active scale: 0.96–0.98 for most buttons (never below 0.92)
+- Darkening on press: slightly darker than the hover state
+- Origin-based ripple: the ripple should originate from the click point
+- Hold-to-confirm: for destructive actions — requires sustained press
+- The spring press: overshoot on release feels satisfying
+- Disabled state: 40% opacity, no hover, cursor: not-allowed
+
+**Interactive demo:**
+5 button variants with distinct press feedback. Click and hold each. Labels explain the technique. A sixth button demonstrates a broken press (no feedback) as contrast.
+
+**Code:**
+```jsx
+// The spring press button
+<motion.button
+  whileHover={{ scale: 1.02, backgroundColor: "var(--color-200)" }}
+  whileTap={{ scale: 0.97, backgroundColor: "var(--color-300)" }}
+  transition={{ type: "spring", stiffness: 500, damping: 30 }}
+>
+  Click me
+</motion.button>
+
+// The ripple (CSS only)
+.button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--x) var(--y), rgba(0,0,0,0.1) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.button:active::after { opacity: 1; }
+```
+
+**Challenge:**
+Build a "Delete account" button with a hold-to-confirm interaction. Requires a 2-second press to activate. Progress indicator fills during hold. Releases and resets if let go before 2 seconds. Post the result.
+
+**The bar:**
+Passing = hold-to-confirm works correctly. Great = the release animation springs back naturally and the progress indicator has a designed easing curve.
+
+**Tools:** CSS, Framer Motion, React
+**Time:** 6 min read + 75 min challenge
+
+---
+
+### Lesson 12 — AnimatePresence — elements that arrive and leave
+
+**Hook:** Elements don't appear. They arrive. They don't disappear. They leave.
+
+**Concept:**
+CSS cannot animate elements being removed from the DOM. The moment an element is removed, it's gone — no exit animation possible. Framer Motion's AnimatePresence solves this by holding elements in the DOM during their exit animation, then removing them after. This single capability is what separates web UIs that feel alive from those that feel clunky.
+
+**Key concepts:**
+- Why CSS can't animate unmounting
+- AnimatePresence: keeps elements in DOM during exit
+- initial: the from-state when mounting
+- exit: the to-state before unmounting
+- mode="wait": wait for exit before entering (sequential)
+- mode="popLayout": other elements reflow around the exiting element
+- key: the identity that tells AnimatePresence which element is which
+
+**Interactive demo:**
+Notification stack. Add button creates a toast that slides in from the right. Dismiss removes it with an exit animation. Other toasts reflow with spring physics. mode toggle shows wait vs popLayout vs sync.
+
+**Code:**
+```jsx
+<AnimatePresence mode="popLayout">
+  {notifications.map((n) => (
+    <motion.div
+      key={n.id}
+      layout
+      initial={{ opacity: 0, x: 40, scale: 0.95 }}
+      animate={{ opacity: 1, x: 0, scale: 1 }}
+      exit={{ opacity: 0, x: 40, scale: 0.95 }}
+      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+    >
+      <Notification {...n} />
+    </motion.div>
+  ))}
+</AnimatePresence>
+```
+
+**Challenge:**
+Build a command palette (⌘K menu) that animates in from above and exits upward. Items inside it stagger in after the container enters. Pressing Escape exits it. Post the result.
+
+**The bar:**
+Passing = entry and exit animations present, no DOM flash. Great = staggered items inside, Escape key handled, backdrop fade synchronized with container exit.
+
+**Tools:** Framer Motion, React
+**Time:** 9 min read + 90 min challenge
+
+---
+
+### Lesson 13 — Shared layout animations — the magic trick
+
+**Hook:** The tab underline that slides perfectly between tabs. The card that expands into a modal. These are the same trick.
+
+**Concept:**
+Framer Motion's layoutId creates a shared identity between two elements in completely different parts of the DOM. When one mounts and the other unmounts, the browser automatically animates the transition between their positions and sizes. This is called a FLIP animation (First, Last, Invert, Play) and it produces transitions that feel impossible with normal CSS.
+
+**Key concepts:**
+- layoutId: a string that links two elements across renders
+- FLIP: the browser calculates position delta and uses transform to animate
+- layout prop: animates size/position changes of a single element
+- Combining layoutId with AnimatePresence
+- Performance: uses transform, not position properties — always GPU accelerated
+- Common patterns: tab indicator, expanding card, image gallery, list-to-detail
+
+**Interactive demo:**
+Two demos side by side: (1) tab bar with sliding indicator, (2) card grid where clicking expands to a full detail view. Both use layoutId. Source code annotated.
+
+**Code:**
+```jsx
+// Tab indicator — the classic
+{tabs.map((tab) => (
+  <button key={tab.id} onClick={() => setActive(tab.id)}>
+    {tab.label}
+    {active === tab.id && (
+      <motion.div
+        layoutId="tab-indicator"
+        className="absolute bottom-0 h-0.5 w-full bg-blue-500"
+        transition={{ type: "spring", stiffness: 400, damping: 30 }}
+      />
+    )}
+  </button>
+))}
+
+// Expanding card
+{selectedId === card.id ? (
+  <motion.div layoutId={`card-${card.id}`} className="fixed inset-0">
+    <CardDetail />
+  </motion.div>
+) : (
+  <motion.div layoutId={`card-${card.id}`} onClick={() => setSelectedId(card.id)}>
+    <CardPreview />
+  </motion.div>
+)}
+```
+
+**Challenge:**
+Build a settings panel with multiple categories. Clicking a category reveals its settings inline — the category expands using layoutId, the content fades in after. Clicking back collapses it. Post the result.
+
+**The bar:**
+Passing = layoutId animation works without glitch. Great = the expand/collapse feels as natural as iOS settings — no visual artifacts, spring physics throughout.
+
+**Tools:** Framer Motion, React
+**Time:** 10 min read + 90 min challenge
+
+---
+
+### Lesson 14 — Stagger animations — choreography
+
+**Hook:** When everything animates at once, nothing feels special.
+
+**Concept:**
+Stagger is the technique of introducing a delay between each child element's animation, creating a sense of sequence and hierarchy. The brain interprets staggered motion as intentional — it communicates that elements are related but distinct. The 40ms rule: 40ms stagger is imperceptible as individual delays but creates clear sequence. Above 80ms starts to feel slow with more than 5 items.
+
+**Key concepts:**
+- Framer Motion variants: the parent-child animation system
+- staggerChildren: delay between each child starting
+- delayChildren: delay before any child starts
+- staggerDirection: -1 for reverse order
+- Diagonal stagger: custom delay per (row + col) for grids
+- The stagger ceiling: total stagger time (count × delay) should not exceed 400ms
+
+**Interactive demo:**
+List and grid entrance with live stagger delay slider. Replay button. Diagonal grid stagger demo. Shows the math: 10 items × 40ms = 400ms total.
+
+**Code:**
+```jsx
+const container = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.04,
+      delayChildren: 0.1,
+    },
+  },
+}
+
+const item = {
+  hidden: { opacity: 0, y: 16, filter: "blur(4px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: { type: "spring", stiffness: 400, damping: 30 },
+  },
+}
+
+// Diagonal grid stagger
+const gridItem = (row, col) => ({
+  hidden: { opacity: 0, scale: 0.9 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: { delay: (row + col) * 0.05 },
+  },
+})
+```
+
+**Challenge:**
+Build a pricing page with 3 tiers. The page entrance should stagger: header first, then the three cards in sequence, then the footer CTA. Each card's internal content also staggers. Post the result.
+
+**The bar:**
+Passing = stagger entrance working correctly. Great = nested stagger (card container staggers, then card content staggers after the card enters) with correct timing math.
+
+**Tools:** Framer Motion, React
+**Time:** 8 min read + 75 min challenge
+
+---
+
+### Lesson 15 — Form interactions — the most neglected surface
+
+**Hook:** Most forms interrogate users. The best forms have a conversation.
+
+**Concept:**
+Forms are where users are most vulnerable — they're providing information and waiting for judgment. Every design decision in a form communicates attitude toward the user. Validation timing, error animation, focus state design, and success feedback all contribute to whether a form feels respectful or hostile.
+
+**Key concepts:**
+- Focus ring: always custom, always visible, never `outline: none` without replacement
+- Validation timing: on blur (left field), never on input (still typing)
+- Error messages: specific and actionable, never generic
+- Error animation: slide-in from top prevents layout jump
+- Floating labels: only when space is genuinely constrained
+- Success state: green, specific, time-limited (1500ms then reset or proceed)
+- Password strength: real-time, visual, non-judgmental
+
+**Interactive demo:**
+A 3-field form (name, email, password) with all states designed. Toggle to a "bad form" version for comparison: no focus ring, real-time validation, generic error messages.
+
+**Code:**
+```jsx
+// Animated error message — height animation prevents layout jump
+<AnimatePresence>
+  {error && (
+    <motion.p
+      initial={{ opacity: 0, height: 0, marginTop: 0 }}
+      animate={{ opacity: 1, height: "auto", marginTop: 4 }}
+      exit={{ opacity: 0, height: 0, marginTop: 0 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="text-red-500 text-sm"
+    >
+      {error}
+    </motion.p>
+  )}
+</AnimatePresence>
+```
+
+**Challenge:**
+Build a multi-step form (3 steps: personal info, preferences, confirmation). Each step transition should be a horizontal slide. The step indicator at the top should use a shared layout animation. Validation before proceeding to next step. Post the result.
+
+**The bar:**
+Passing = all states designed, validation on blur. Great = multi-step transitions feel like navigating between pages, not toggling visibility.
+
+**Tools:** Framer Motion, React
+**Time:** 8 min read + 90 min challenge
+
+---
+
+### Lesson 16 — Gestures — swipe, drag, and throw
+
+**Hook:** Touch input has velocity. Most UIs ignore it.
+
+**Concept:**
+Gesture interactions are fundamentally different from click interactions. A gesture has direction, velocity, and intent. The velocity at release determines what happens next — a slow drag that crosses a threshold snaps back, a fast throw that barely crosses it commits. This physics-based decision-making is what makes gesture UIs feel natural.
+
+**Key concepts:**
+- drag prop: axis constraint (x, y, or free)
+- dragConstraints: boundaries as ref or px values
+- dragElastic: rubber band coefficient (0–1)
+- onDragEnd + velocity: the decision moment
+- The 120px threshold rule
+- Velocity threshold: pixels per second at release
+- Rubber band: the iOS overscroll feel — tension, not hard stop
+
+**Interactive demo:**
+Swipe-to-dismiss card stack with velocity-based snap decision. Rubber band at edges. Adjust dragElastic and velocity threshold live. Multiple cards to practice on.
+
+**Code:**
+```jsx
+function SwipeCard({ onDismiss }) {
+  const x = useMotionValue(0)
+  const rotate = useTransform(x, [-200, 200], [-15, 15])
+  const opacity = useTransform(x, [-200, -100, 0, 100, 200], [0, 1, 1, 1, 0])
+
+  function handleDragEnd(_, { offset, velocity }) {
+    const swipePower = Math.abs(offset.x) * velocity.x
+    if (Math.abs(swipePower) > 10000 || Math.abs(offset.x) > 120) {
+      onDismiss(offset.x > 0 ? "right" : "left")
+    }
+  }
+
+  return (
+    <motion.div
+      style={{ x, rotate, opacity }}
+      drag="x"
+      dragConstraints={{ left: 0, right: 0 }}
+      dragElastic={0.7}
+      onDragEnd={handleDragEnd}
+      whileDrag={{ cursor: "grabbing" }}
+    />
+  )
+}
+```
+
+**Challenge:**
+Build a Tinder-style card deck. Swipe right = like (green), swipe left = pass (red). Color and label appear based on drag direction. Cards stack with slight rotation offset. Post the result.
+
+**The bar:**
+Passing = swipe to dismiss works. Great = directional color feedback during drag, smooth stack reorder after dismiss, velocity-based decision (not just distance).
+
+**Tools:** Framer Motion, React
+**Time:** 9 min read + 90 min challenge
+
+---
+
+### Lesson 17 — Scroll interactions — depth through motion
+
+**Hook:** Parallax is overused. Scroll-driven animation is underused.
+
+**Concept:**
+Scroll is the primary navigation metaphor on the web. Most UIs use scroll for layout only — content appears at fixed positions. Scroll-driven animation links visual properties to scroll position, creating depth, emphasis, and storytelling. The performance rule is absolute: only animate transform and opacity via scroll. Never height, padding, or any property that triggers layout.
+
+**Key concepts:**
+- useScroll: tracks scroll progress as a MotionValue
+- useTransform: maps one range to another (scroll 0–1 → opacity 0–1)
+- scrollYProgress: relative to viewport or element
+- Scroll-triggered (once) vs scroll-linked (continuous)
+- Intersection Observer alternative: for simple show/hide
+- Performance: transform + opacity use compositor thread — everything else doesn't
+
+**Interactive demo:**
+Scrollable page with: sticky header that condenses on scroll, section reveals with stagger, and a reading progress bar. Performance meter shows frame rate.
+
+**Code:**
+```jsx
+function Header() {
+  const { scrollY } = useScroll()
+  const height = useTransform(scrollY, [0, 100], [80, 52])
+  const logoScale = useTransform(scrollY, [0, 100], [1, 0.8])
+  const blur = useTransform(scrollY, [0, 50], [0, 8])
+  const backdropFilter = useMotionTemplate`blur(${blur}px)`
+
+  return (
+    <motion.header style={{ height, backdropFilter }}>
+      <motion.img style={{ scale: logoScale }} src="/logo.svg" />
+    </motion.header>
+  )
+}
+
+// Section reveal — scroll triggered
+function Section({ children }) {
+  const ref = useRef(null)
+  const isInView = useInView(ref, { once: true, margin: "-100px" })
+
+  return (
+    <motion.section
+      ref={ref}
+      initial={{ opacity: 0, y: 40 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ type: "spring", stiffness: 200, damping: 25 }}
+    >
+      {children}
+    </motion.section>
+  )
+}
+```
+
+**Challenge:**
+Build a product landing page with scroll-driven animations. The hero headline reveals word by word on scroll. Features section reveals with stagger. A floating CTA button appears after scrolling 30% of the page. Post the result.
+
+**The bar:**
+Passing = scroll-driven animations work correctly at 60fps. Great = word-by-word reveal timing feels editorial, not mechanical.
+
+**Tools:** Framer Motion, React
+**Time:** 9 min read + 90 min challenge
+
+---
+
+### Lesson 18 — State machines — designing transitions as a system
+
+**Hook:** Most UI bugs are unmapped state transitions. Most UI polish is designed ones.
+
+**Concept:**
+Every interactive component is a state machine, whether you designed it that way or not. Implicit states — the transitions you didn't think about — are where bugs and broken animations live. Explicit states — every possible condition mapped and designed — are where polish lives. This lesson maps the technique for designing state machines before writing any code.
+
+**Key concepts:**
+- State machine thinking: every state is named, every transition is explicit
+- Impossible states: combinations that should never exist
+- AnimatePresence mode="wait": sequential transitions for important state changes
+- XState lite: manual state machine without a library
+- The payment button: idle → loading → success → error → idle
+- Designing the error recovery path: as important as the success path
+
+**Interactive demo:**
+Payment button with all 4 states. Manual trigger buttons for testing each state and transition. Edit mode lets students change exit/enter animations per state.
+
+**Code:**
+```jsx
+type ButtonState = "idle" | "loading" | "success" | "error"
+
+function PaymentButton() {
+  const [state, setState] = useState<ButtonState>("idle")
+
+  const content = {
+    idle: { label: "Pay $49", icon: <CreditCardIcon /> },
+    loading: { label: "Processing...", icon: <SpinnerIcon /> },
+    success: { label: "Payment sent", icon: <CheckIcon /> },
+    error: { label: "Try again", icon: <AlertIcon /> },
+  }
+
+  return (
+    <button onClick={handleClick} disabled={state === "loading"}>
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={state}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.15 }}
+        >
+          {content[state].icon}
+          {content[state].label}
+        </motion.span>
+      </AnimatePresence>
+    </button>
+  )
+}
+```
+
+**Challenge:**
+Build a file upload component with 6 states: idle, drag-over, uploading (with progress), processing, success, error. Every state has a distinct visual design. Every transition is animated. Post the result.
+
+**The bar:**
+Passing = all 6 states present and visually distinct. Great = the drag-over → uploading transition is instant and physical feeling, and the error state has a clear recovery action.
+
+**Tools:** Framer Motion, React
+**Time:** 10 min read + 120 min challenge
+
+---
+
+### Lesson 19 — Clip-path — animations that defy CSS conventions
+
+**Hook:** The reveal animations you see on award-winning sites that look impossible in CSS — clip-path does them all.
+
+**Concept:**
+clip-path cuts a visible region out of an element. By animating between clip-path shapes, you create reveal effects, wipe transitions, and geometric morphs that are impossible with opacity or transform alone. It runs on the GPU (compositor thread) when applied correctly, making it performant. The key constraint: the shapes being animated must have the same number of points.
+
+**Key concepts:**
+- clip-path: inset(), circle(), ellipse(), polygon()
+- Inset: animating a rectangle reveal (wipe effects)
+- Circle: radial reveal from a point
+- Polygon: any shape — the most powerful, hardest to animate
+- The point-count rule: same number of polygon points to animate between shapes
+- Performance: clip-path + transform = compositor thread. clip-path + layout = slow
+
+**Interactive demo:**
+Gallery of 6 clip-path reveal patterns: left wipe, radial expand, diamond reveal, curtain pull, diagonal wipe, and a morphing shape. Each has a replay button and the CSS shown alongside.
+
+**Code:**
+```css
+/* Wipe reveal — left to right */
+.element {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 600ms var(--ease-out);
+}
+.element.revealed {
+  clip-path: inset(0 0% 0 0);
+}
+
+/* Radial reveal from center */
+.element {
+  clip-path: circle(0% at 50% 50%);
+  transition: clip-path 500ms var(--ease-out);
+}
+.element.revealed {
+  clip-path: circle(150% at 50% 50%);
+}
+
+/* Framer Motion polygon morph */
+<motion.div
+  initial={{ clipPath: "polygon(0 0, 0 0, 0 100%, 0 100%)" }}
+  animate={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" }}
+  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+/>
+```
+
+**Challenge:**
+Build a hero section where the headline text reveals with a clip-path wipe (word by word, staggered). The background image reveals with a diagonal clip-path after the text. Post the result.
+
+**The bar:**
+Passing = clip-path animations working correctly. Great = the word-by-word stagger timing creates a sense of the text being "written in" — not just appearing.
+
+**Tools:** CSS, Framer Motion
+**Time:** 9 min read + 90 min challenge
+
+---
+
+### Lesson 20 — Robustness — interactions that never break
+
+**Hook:** An animation that breaks when you click twice is worse than no animation.
+
+**Concept:**
+Rauno Freiberg's core principle: interactions must work 100% of the time. Most animations look great in demos and break under real usage. Rapid clicking, slow networks, keyboard navigation, and simultaneous state changes all expose brittle animations. Robustness is not a feature — it is the baseline.
+
+**Key concepts:**
+- The 80% problem: animations that work in demos, fail in production
+- Spam-click defense: disable during animation, or cancel and restart gracefully
+- The animation queue: Framer Motion cancels previous animations on re-trigger
+- Network failure: design the failure state before the success state
+- Keyboard navigation: every interaction must work without a mouse
+- Slow device: test at 4× CPU throttle in Chrome DevTools
+
+**Interactive demo:**
+Side-by-side counters: naive (breaks on rapid click) vs robust. A "spam 50 clicks" button exposes the difference instantly. CPU throttle slider shows performance at 1×, 2×, 4×.
+
+**Challenge:**
+Take a component you built in a previous lesson. Write a robustness checklist and test it against each item: rapid click, keyboard nav, slow network simulation, mobile touch, reduced motion preference. Fix every failure you find. Post the before/after test results.
+
+**The bar:**
+Passing = passes all checklist items. Great = you found at least one failure mode you hadn't anticipated and documented it.
+
+**Tools:** React, Framer Motion, Chrome DevTools
+**Time:** 8 min read + 90 min challenge
+
+---
+
+## Phase 3 — SVG & Advanced CSS (Weeks 21–32)
+> This is where most developers stop. Design engineers go further.
+
+---
+
+### Lesson 21 — SVG fundamentals — drawing with math
+
+**Hook:** Every icon you've ever used was drawn by someone who understood these 6 commands.
+
+**Concept:**
+SVG is a declarative language for drawing 2D graphics with mathematical precision. Unlike raster images, SVG scales infinitely, can be styled with CSS, and can be animated. Understanding the path element and its commands is the foundation of everything from icon design to complex animated illustrations.
+
+**Key concepts:**
+- viewBox: the coordinate system — always set this, never rely on width/height alone
+- M (moveTo), L (lineTo), C (cubic bezier), Q (quadratic bezier), A (arc), Z (close)
+- Relative vs absolute commands: lowercase = relative, uppercase = absolute
+- stroke vs fill: the two painting models
+- stroke-linecap and stroke-linejoin: the details of how strokes end and connect
+- currentColor: inheriting CSS color in SVG
+
+**Interactive demo:**
+A live SVG path editor. Students see path commands on the left, the resulting shape on the right, updating in real time. Pre-loaded with 5 example paths from simple to complex.
+
+**Code:**
+```svg
+<!-- A custom checkmark icon built from scratch -->
+<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- The circle background -->
+  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+  <!-- The checkmark path: M start, L to knee, L to end -->
+  <path
+    d="M7.5 12L10.5 15L16.5 9"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
+```
+
+**Challenge:**
+Draw 3 custom icons from scratch using SVG path commands — no tracing, no Figma export, pure math. They should be consistent in stroke weight (1.5px), viewBox (24×24), and linecap (round). Post all three.
+
+**The bar:**
+Passing = 3 recognizable icons drawn from scratch. Great = all three feel like they belong to the same icon family — consistent optical weight and corner style.
+
+**Tools:** SVG, code editor
+**Time:** 10 min read + 120 min challenge
+
+---
+
+### Lesson 22 — Animating SVG paths — the stroke trick
+
+**Hook:** The loading animation on every great SaaS product uses the same 3 CSS properties.
+
+**Concept:**
+The stroke-dasharray / stroke-dashoffset technique is the foundation of path drawing animations. stroke-dasharray sets the pattern of dashes and gaps along a path. stroke-dashoffset shifts where the dash pattern starts. By setting dasharray to the total path length and animating dashoffset from that length to 0, you create a perfect "drawing" animation along any path.
+
+**Key concepts:**
+- stroke-dasharray: defines dash and gap lengths
+- stroke-dashoffset: shifts the start position of the dash pattern
+- getTotalLength(): JavaScript method to get the exact length of any SVG path
+- The drawing trick: dasharray = dashoffset = pathLength → animate offset to 0
+- pathLength prop in Framer Motion: normalizes to 0–1, no getTotalLength needed
+- Direction: negative dashoffset = draws forward, positive = draws backward
+
+**Interactive demo:**
+A signature/handwriting SVG that draws itself on load. Play/replay button. Speed slider. A circle loader built with the same technique. Source code for both.
+
+**Code:**
+```jsx
+// With Framer Motion pathLength (recommended)
+<motion.path
+  d="M10 80 Q 95 10 180 80"
+  stroke="currentColor"
+  strokeWidth="2"
+  fill="none"
+  initial={{ pathLength: 0 }}
+  animate={{ pathLength: 1 }}
+  transition={{ duration: 2, ease: "easeInOut" }}
+/>
+
+// The classic CSS version
+.path {
+  stroke-dasharray: 500; /* must match or exceed path length */
+  stroke-dashoffset: 500;
+  animation: draw 2s ease-in-out forwards;
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+```
+
+**Challenge:**
+Build an animated SVG logo reveal for a fictional company. The logo should draw itself in sequence — outer shape first, then internal details, then a text path. Total animation: 1.5 seconds. Post the result.
+
+**The bar:**
+Passing = path drawing animation working correctly. Great = the sequence timing feels like a reveal, not just all paths drawing simultaneously at different speeds.
+
+**Tools:** SVG, CSS animations, Framer Motion
+**Time:** 9 min read + 90 min challenge
+
+---
+
+### Lesson 23 — SVG morphing — shapes that transform
+
+**Hook:** The hamburger menu that becomes an X. The play button that becomes a pause. These are SVG morphs.
+
+**Concept:**
+SVG path morphing animates between two different path shapes. The constraint: both paths must have the same number of points and the same command types. When this constraint is met, the browser interpolates between the coordinate values, creating a smooth shape transformation. This technique is behind some of the most satisfying UI animations on the web.
+
+**Key concepts:**
+- The constraint: same number of points, same command sequence
+- Interpolation: the browser calculates intermediate coordinate values
+- Normalization: adding intermediate points to match point counts
+- Framer Motion path morphing: animate between d attribute values
+- GSAP MorphSVG: for complex morphs that don't meet the constraint (intro only)
+- Practical patterns: hamburger→X, play→pause, plus→minus, search→close
+
+**Interactive demo:**
+Gallery of 6 icon morphs: hamburger→X, play→pause, heart→broken heart, circle→square→triangle, search→close, plus→minus. All interactive — click to toggle.
+
+**Code:**
+```jsx
+const hamburger = "M3 6h18M3 12h18M3 18h18"
+const close = "M6 6l12 12M6 18L18 6"
+
+// These paths have different point counts
+// Solution: normalize to same structure
+const hamburgerNorm = "M3 6.5L21 6.5M3 12L21 12M3 17.5L21 17.5"
+const closeNorm = "M6 6L18 18M3 12L21 12M6 18L18 6"
+// Now both have 3 sub-paths with 2 points each
+
+<motion.path
+  d={isOpen ? closeNorm : hamburgerNorm}
+  transition={{ type: "spring", stiffness: 300, damping: 25 }}
+/>
+```
+
+**Challenge:**
+Build a media player with a button that morphs between play, pause, and stop states. The morph should be spring-animated. All three states should feel like the same icon shape changing, not three different icons swapping. Post the result.
+
+**The bar:**
+Passing = 3-state morph working without glitch. Great = the morph feels like the shape is "remembering" its form — not just moving points around randomly.
+
+**Tools:** SVG, Framer Motion
+**Time:** 10 min read + 120 min challenge
+
+---
+
+### Lesson 24 — SVG filters — the impossible effects
+
+**Hook:** The liquid metal effect. The gooey blob merge. The paper texture. All CSS. All SVG filters.
+
+**Concept:**
+SVG filters are a set of compositing and color manipulation operations that run at the pixel level. They can create effects that are impossible with any other CSS technique: gooey merging blobs, liquid metal, paper grain, glow effects, and more. The `feGaussianBlur`, `feColorMatrix`, and `feTurbulence` primitives are the building blocks of effects that look like they require a graphics engine.
+
+**Key concepts:**
+- filter: url(#filter-id) — applies an SVG filter to any HTML element
+- feGaussianBlur: blurs the element
+- feColorMatrix: manipulates color channels — the "goo" effect uses this
+- feTurbulence + feDisplacementMap: creates organic distortion
+- The gooey effect: blur + contrast color matrix = merged blobs
+- Performance: SVG filters are expensive — use sparingly, never on scroll
+
+**Interactive demo:**
+3 filter demonstrations: (1) gooey blob navigation menu, (2) paper grain overlay, (3) liquid fill button. Each with the SVG filter code shown alongside.
+
+**Code:**
+```svg
+<!-- The gooey filter — the most useful SVG filter in UI -->
+<svg style="position:absolute;width:0;height:0">
+  <defs>
+    <filter id="goo">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
+      <feColorMatrix
+        in="blur"
+        mode="matrix"
+        values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"
+        result="goo"
+      />
+      <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- Apply to any element -->
+<div style="filter: url(#goo)">
+  <!-- Blobs that merge when they touch -->
+</div>
+```
+
+**Challenge:**
+Build a navigation menu where menu items are pill-shaped blobs that merge together using the gooey filter when they overlap on hover. Post the result.
+
+**The bar:**
+Passing = gooey merge effect working. Great = the menu items have spring-based hover that creates satisfying overlap before the items pull apart.
+
+**Tools:** SVG filters, CSS, Framer Motion
+**Time:** 11 min read + 120 min challenge
+
+---
+
+### Lesson 25 — Canvas — generative UI
+
+**Hook:** The particle systems, the generative backgrounds, the cursor trails — Canvas makes things that feel alive in a way CSS never can.
+
+**Concept:**
+The HTML Canvas API provides a 2D drawing context that is updated every frame via requestAnimationFrame. Unlike SVG (declarative), Canvas is imperative — you draw each frame from scratch. This makes it ideal for particle systems, generative art, and interactive backgrounds where hundreds or thousands of elements need to update every 16ms.
+
+**Key concepts:**
+- requestAnimationFrame: the browser's animation loop — always use this, never setTimeout
+- ctx.clearRect(): clear the canvas each frame
+- The render loop: update state → clear → draw → repeat
+- Particle systems: array of objects with position, velocity, life
+- Mouse tracking: mousemove event → update particle origin
+- Performance: Canvas runs on the CPU — keep particle counts reasonable (< 500)
+
+**Interactive demo:**
+Three Canvas demos: (1) a particle system that follows the cursor, (2) a generative background that responds to mouse position, (3) a signature/drawing canvas. Source code for all three.
+
+**Code:**
+```javascript
+// Minimal particle system
+const canvas = document.getElementById('canvas')
+const ctx = canvas.getContext('2d')
+const particles = []
+let mouse = { x: 0, y: 0 }
+
+canvas.addEventListener('mousemove', e => {
+  mouse = { x: e.clientX, y: e.clientY }
+  for (let i = 0; i < 3; i++) {
+    particles.push({
+      x: mouse.x, y: mouse.y,
+      vx: (Math.random() - 0.5) * 4,
+      vy: (Math.random() - 0.5) * 4 - 2,
+      life: 1,
+      size: Math.random() * 4 + 2,
+    })
+  }
+})
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i]
+    p.x += p.vx
+    p.y += p.vy
+    p.vy += 0.1  // gravity
+    p.life -= 0.02
+
+    if (p.life <= 0) { particles.splice(i, 1); continue }
+
+    ctx.globalAlpha = p.life
+    ctx.beginPath()
+    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  requestAnimationFrame(animate)
+}
+animate()
+```
+
+**Challenge:**
+Build a hero section with a Canvas background that generates a constellation of dots connected by lines. Lines appear between dots within a certain distance. The constellation responds to mouse position — dots near the cursor accelerate away slightly. Post the result.
+
+**The bar:**
+Passing = constellation effect working at 60fps. Great = mouse repulsion feels physically natural — proportional to distance, not binary.
+
+**Tools:** Canvas API, JavaScript
+**Time:** 12 min read + 120 min challenge
+
+---
+
+### Lesson 26 — Custom cursor — personality through pointer
+
+**Hook:** The cursor is the user's hand. Most UIs treat it as an afterthought.
+
+**Concept:**
+A custom cursor is a global micro-interaction — it is present on every hover, every click, throughout the entire experience. Done wrong, it is an annoying distraction. Done right, it communicates the personality of the interface and provides additional feedback about what elements do. The Rauno-style cursor is the gold standard: subtle, responsive, physically-feeling.
+
+**Key concepts:**
+- Hide the default cursor: cursor: none on body
+- Track mouse position with mousemove
+- Lag/follow with spring physics — the cursor "catches up" to the actual position
+- Scale on hover over clickable elements: cursor expands to embrace the element
+- Scale on press: cursor compresses
+- Blend modes: mix-blend-mode: difference for the inverted cursor effect
+- Performance: use transform for position, never top/left
+
+**Interactive demo:**
+A page with a custom spring-based cursor. Hover different element types to see it adapt: expands over buttons, changes shape over images, shows a label over links.
+
+**Code:**
+```jsx
+function CustomCursor() {
+  const cursorX = useMotionValue(-100)
+  const cursorY = useMotionValue(-100)
+
+  const springConfig = { damping: 25, stiffness: 300 }
+  const cursorXSpring = useSpring(cursorX, springConfig)
+  const cursorYSpring = useSpring(cursorY, springConfig)
+
+  useEffect(() => {
+    const moveCursor = (e) => {
+      cursorX.set(e.clientX - 8)
+      cursorY.set(e.clientY - 8)
+    }
+    window.addEventListener("mousemove", moveCursor)
+    return () => window.removeEventListener("mousemove", moveCursor)
+  }, [])
+
+  return (
+    <motion.div
+      className="cursor"
+      style={{ x: cursorXSpring, y: cursorYSpring }}
+    />
+  )
+}
+```
+
+**Challenge:**
+Build a portfolio-style page with a custom cursor that has 4 states: default (small dot), hover-link (ring that wraps the element), hover-image (expands with "view" label), and drag (changes to grab icon with slight rotation). Post the result.
+
+**The bar:**
+Passing = 4 cursor states working correctly. Great = the spring configuration feels physically right — not too laggy, not snapping to position.
+
+**Tools:** Framer Motion, React, CSS
+**Time:** 10 min read + 90 min challenge
+
+---
+
+### Lesson 27 — Magnetic elements — the Vercel button effect
+
+**Hook:** Buttons that pull the cursor toward themselves. The most tactile thing you can build on the web.
+
+**Concept:**
+Magnetic elements detect cursor proximity and move toward the cursor using interpolated translation. The element "reaches" for the cursor when it gets close, and springs back when the cursor leaves. This creates a tactile, physical feeling that makes elements feel like they have mass and attraction. Rauno uses this on his personal site and it is one of the most studied effects in design engineering.
+
+**Key concepts:**
+- Proximity detection: mouse position vs element bounds
+- Magnetic strength: translation proportional to distance from center
+- Interpolation: smooth movement using lerp or spring
+- Range: the detection radius (typically 80–120px beyond element bounds)
+- Inner element vs outer element: the outer detects, the inner moves more (parallax layers)
+- Spring release: snaps back with spring physics on mouse leave
+
+**Interactive demo:**
+A row of buttons with magnetic effect. Adjust strength and range live. Show the detection boundary visually (toggle off in final). Inner/outer layer demo.
+
+**Code:**
+```jsx
+function MagneticButton({ children }) {
+  const ref = useRef(null)
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
+  const springX = useSpring(x, { stiffness: 300, damping: 20 })
+  const springY = useSpring(y, { stiffness: 300, damping: 20 })
+
+  function handleMouseMove(e) {
+    const rect = ref.current.getBoundingClientRect()
+    const centerX = rect.left + rect.width / 2
+    const centerY = rect.top + rect.height / 2
+    x.set((e.clientX - centerX) * 0.4)
+    y.set((e.clientY - centerY) * 0.4)
+  }
+
+  function handleMouseLeave() {
+    x.set(0)
+    y.set(0)
+  }
+
+  return (
+    <motion.button
+      ref={ref}
+      style={{ x: springX, y: springY }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+    >
+      {children}
+    </motion.button>
+  )
+}
+```
+
+**Challenge:**
+Build a "Contact me" section with 3 magnetic social links (X, GitHub, LinkedIn). Each one has the magnetic effect. When hovered, a label appears with a clip-path reveal. Post the result.
+
+**The bar:**
+Passing = magnetic effect working on all 3. Great = the magnetic strength feels calibrated — strong enough to feel physical, not so strong it feels broken.
+
+**Tools:** Framer Motion, React
+**Time:** 10 min read + 90 min challenge
+
+---
+
+### Lesson 28 — CSS @property — animating the impossible
+
+**Hook:** CSS cannot animate gradients, clip-paths with calc(), or color mixes. @property fixes all of this.
+
+**Concept:**
+CSS @property registers a custom property (CSS variable) with a specific type. Once registered with a type, the browser knows how to interpolate between values — and suddenly you can transition custom properties. This unlocks gradient animation, animated border-radius formulas, and color mix transitions that were previously impossible without JavaScript.
+
+**Key concepts:**
+- @property syntax: name, syntax (type), inherits, initial-value
+- Supported types: color, length, percentage, number, angle, integer
+- Gradient animation: register hue/saturation/lightness as numbers, animate them
+- Animated conic gradients: loading indicators without JavaScript
+- color-mix() with animated percentages: smooth color blending
+- Browser support: all modern browsers
+
+**Interactive demo:**
+3 demonstrations: (1) an animated gradient background using @property hue rotation, (2) a conic gradient loader, (3) a button with an animated color-mix on hover — pure CSS.
+
+**Code:**
+```css
+/* Animate a gradient — impossible without @property */
+@property --gradient-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --color-start {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: oklch(70% 0.2 250);
+}
+
+.animated-gradient {
+  background: linear-gradient(
+    var(--gradient-angle),
+    var(--color-start),
+    oklch(70% 0.2 150)
+  );
+  animation: rotate-gradient 4s linear infinite;
+}
+
+@keyframes rotate-gradient {
+  to { --gradient-angle: 360deg; }
+}
+```
+
+**Challenge:**
+Build a card component with a border that has an animated gradient that rotates continuously. Use @property exclusively — no JavaScript. On hover, the gradient speed increases. Post the result.
+
+**The bar:**
+Passing = animated gradient border working in CSS only. Great = the speed transition on hover is smooth (not instant) — requires animating a CSS animation-duration property creatively.
+
+**Tools:** CSS @property
+**Time:** 10 min read + 75 min challenge
+
+---
+
+### Lesson 29 — Sound design — the sixth sense
+
+**Hook:** The Mac startup sound. The iOS keyboard click. The Gmail send swoosh. Sound is the feedback layer most UIs ignore.
+
+**Concept:**
+The Web Audio API allows you to create, modify, and spatialize audio entirely in JavaScript — no audio files required. For UI sounds, this is ideal: short, synthesized sounds are smaller, more flexible, and can be generated programmatically based on interaction state. The three rules: short (under 100ms), subtle (low volume), optional (always provide a mute toggle).
+
+**Key concepts:**
+- AudioContext: the entry point to the Web Audio API
+- OscillatorNode: generates a waveform (sine, square, sawtooth, triangle)
+- GainNode: controls volume
+- The envelope: attack → sustain → decay (ASR) for natural-sounding tones
+- Frequency as feedback: higher pitch = success, lower pitch = error
+- The mute toggle: always, always, always
+
+**Interactive demo:**
+5 UI sounds built purely with Web Audio API: button click, success confirmation, error, notification, and a satisfying toggle. Oscilloscope shows the waveform. Mute button. Pitch/duration controls.
+
+**Code:**
+```javascript
+// A satisfying UI click — pure Web Audio API
+function playClick() {
+  const ctx = new AudioContext()
+  const osc = ctx.createOscillator()
+  const gain = ctx.createGain()
+
+  osc.connect(gain)
+  gain.connect(ctx.destination)
+
+  osc.frequency.setValueAtTime(800, ctx.currentTime)
+  osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.05)
+
+  gain.gain.setValueAtTime(0.3, ctx.currentTime)
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08)
+
+  osc.start(ctx.currentTime)
+  osc.stop(ctx.currentTime + 0.08)
+}
+```
+
+**Challenge:**
+Add a sound layer to the payment button from Lesson 18. Each state transition has a distinct sound: loading (subtle processing hum), success (ascending two-tone), error (descending two-tone). Mute toggle in the corner. Post the result.
+
+**The bar:**
+Passing = 3 distinct sounds, mute toggle works. Great = the sounds feel semantically appropriate — success sounds positive, error sounds negative, neither is annoying.
+
+**Tools:** Web Audio API, React
+**Time:** 10 min read + 90 min challenge
+
+---
+
+### Lesson 30 — Dark mode — a parallel design system
+
+**Hook:** Dark mode done wrong is inverted colors. Dark mode done right is a completely different design system built from the same foundation.
+
+**Concept:**
+Dark mode is not a filter. It is a parallel set of design decisions made for a different context. In light mode, elements gain depth through shadows (darker elements appear below lighter ones). In dark mode, elements gain depth through lightness (lighter elements appear above darker ones). This is the fundamental insight most dark mode implementations miss.
+
+**Key concepts:**
+- Elevation in dark mode: lighter = higher (opposite of light mode)
+- Never pure black (#000000): too much contrast, no room for elevation
+- Reduce chroma in dark mode: saturated colors look neon
+- Surface hierarchy: background → surface → elevated surface (each step slightly lighter)
+- Focus rings in dark mode: must increase contrast, not just invert
+- The OKLCH approach: same hue, adjusted lightness and chroma
+
+**Interactive demo:**
+Component library side by side: naive dark mode (CSS invert) vs correct OKLCH dark mode. Chroma slider shows how saturation affects dark mode legibility. Elevation stack demonstrates the lightness hierarchy.
+
+**Code:**
+```css
+:root {
+  /* Light mode */
+  --bg: oklch(99% 0.005 var(--hue));
+  --surface: oklch(96% 0.008 var(--hue));
+  --elevated: oklch(100% 0 0);
+  --text: oklch(15% 0.02 var(--hue));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Dark mode — NOT just inverted */
+    --bg: oklch(12% 0.008 var(--hue));        /* deep background */
+    --surface: oklch(17% 0.012 var(--hue));   /* cards, panels */
+    --elevated: oklch(22% 0.015 var(--hue));  /* dropdowns, modals */
+    --text: oklch(92% 0.008 var(--hue));      /* slightly warm white */
+  }
+}
+```
+
+**Challenge:**
+Build a complete component set (card, button, input, badge, nav) with a proper dark mode system using OKLCH tokens. The dark mode must demonstrate the elevation-through-lightness principle with at least 3 surface levels. Post side by side.
+
+**The bar:**
+Passing = 3 elevation levels visible in dark mode. Great = the dark mode feels designed, not computed — the chroma is reduced appropriately for each component.
+
+**Tools:** CSS, OKLCH
+**Time:** 9 min read + 90 min challenge
+
+---
+
+## Phase 4 — Design Foundations (Weeks 33–40)
+> Technical skill without design knowledge produces technically impressive mediocrity.
+
+---
+
+### Lesson 31 — Visual hierarchy — directing attention
+
+**Hook:** The eye is not democratic. It always looks somewhere first. Design decides where.
+
+**Concept:**
+Visual hierarchy is the order in which the eye processes information on a page. It is controlled through contrast: size contrast, weight contrast, color contrast, spatial contrast. Good hierarchy is invisible — users absorb information in the intended order without effort. Bad hierarchy forces users to work to find what matters.
+
+**Key concepts:**
+- Size: the primary hierarchy tool — biggest = most important
+- Weight: bold vs regular — use sparingly, reserve bold for truly important
+- Color: high chroma elements draw attention first
+- Space: isolated elements attract attention disproportionately
+- The Z-pattern and F-pattern: how eyes scan content-heavy pages
+- Reducing hierarchy: when everything is emphasized, nothing is
+
+**Interactive demo:**
+A dashboard with a hierarchy slider — from flat (no hierarchy, everything equal weight) to strong (clear primary/secondary/tertiary levels). Students drag to feel how hierarchy emerges.
+
+**Challenge:**
+Take a real dashboard UI screenshot. Draw the attention flow on it (numbered eye stops). Now redesign it on paper to improve the hierarchy. Build the redesigned version. Post the original annotation and the new version.
+
+**Tools:** CSS, visual design thinking
+**Time:** 9 min read + 120 min challenge
+
+---
+
+### Lesson 32 — Gestalt principles in UI
+
+**Hook:** Users see groups, relationships, and patterns before they see individual elements. Design for the perception, not the pixels.
+
+**Concept:**
+The Gestalt principles describe how humans perceive visual information as organized wholes rather than isolated parts. In UI design, these principles explain why certain layouts feel organized and others feel chaotic. Understanding them lets you control perception deliberately.
+
+**Key concepts:**
+- Proximity: elements close together are perceived as a group
+- Similarity: elements that look alike are perceived as related
+- Continuity: the eye follows the smoothest path
+- Closure: the mind completes incomplete shapes
+- Figure/Ground: what is foreground vs background
+- Common fate: elements moving together are perceived as a unit (animation implication)
+
+**Interactive demo:**
+Each principle demonstrated with an interactive before/after. Toggle proximity spacing to see groups form and dissolve. Toggle colors to see similarity grouping.
+
+**Challenge:**
+Redesign a settings page using Gestalt principles explicitly. Document which principle you used in each section of the layout. Post the annotated design.
+
+**Tools:** Visual design thinking, CSS
+**Time:** 8 min read + 90 min challenge
+
+---
+
+### Lesson 33 — Border radius, shadows, and depth
+
+**Hook:** Border radius is brand personality. Shadows are depth language. Most UIs speak both carelessly.
+
+**Concept:**
+Border radius controls the perceived character of a UI — sharp corners feel technical and authoritative, rounded corners feel approachable and consumer-friendly. Shadows communicate elevation and depth — but most implementations use drop shadows incorrectly. The correct approach: shadows should have consistent light source direction, and elevation should be communicated through a system, not ad hoc values.
+
+**Key concepts:**
+- Border radius spectrum: 0px (technical) → 4px (professional) → 8px (modern) → 16px (friendly) → 50% (playful)
+- Squircle: Apple's superellipse — CSS approximation with border-radius: 30%
+- Shadow system: 3 levels of elevation with consistent light source (top-left)
+- Color shadows: shadows should carry color, not be pure grey/black
+- Inner shadow: for pressed states and inset elements
+- No shadow in dark mode: use elevation through lightness instead
+
+**Interactive demo:**
+Border radius personality spectrum slider. Shadow elevation system builder — three levels with color picker and direction control.
+
+**Challenge:**
+Build an entire card component system with 3 elevation levels (default, hover, active/pressed), border-radius consistent with a chosen brand personality, and colored shadows derived from the card's background color. Post the result.
+
+**Tools:** CSS
+**Time:** 7 min read + 75 min challenge
+
+---
+
+### Lesson 34 — Iconography at scale
+
+**Hook:** One icon is decoration. A hundred consistent icons is a language.
+
+**Concept:**
+Icon systems have four dimensions that must be consistent: stroke weight (px), corner radius (rx), optical size (visual weight relative to text), and filled vs outlined convention. When any of these dimensions is inconsistent — even between icons from "the same" library — the user's eye registers dissonance even if they can't articulate why.
+
+**Key concepts:**
+- Stroke weight: 1.5px is standard for most UI icons at 20px
+- Optical size: icons must feel the same weight as adjacent text
+- The filled/outlined convention: outlined = default, filled = active/selected
+- Corner radius: none, slight, or rounded — pick one for the whole system
+- Mixing icon libraries: only if you normalize weight and radius
+- Custom icons: when and how to draw your own
+
+**Challenge:**
+Audit a real project's icon usage. Find every inconsistency. Fix them by either normalizing stroke weights in SVG or replacing with a consistent library. Post before/after with annotations.
+
+**Tools:** SVG, design audit
+**Time:** 7 min read + 90 min challenge
+
+---
+
+### Lesson 35 — Accessibility — inclusive by default
+
+**Hook:** Accessibility is not a checklist. It is a design philosophy that makes everything better for everyone.
+
+**Concept:**
+Accessible design is not a constraint — it is a quality signal. Products that are accessible have better keyboard navigation (power users love this), better color contrast (legible in more lighting conditions), better motion design (prefers-reduced-motion forces you to design intent), and better semantic structure (better SEO, better screen reader support).
+
+**Key concepts:**
+- Color contrast: WCAG AA (4.5:1 for normal text), AAA (7:1)
+- Focus management: where does focus go after a modal closes?
+- Keyboard navigation: Tab, Shift+Tab, Enter, Space, Escape — all must work
+- ARIA labels: when to add them, when they are redundant
+- prefers-reduced-motion: already covered in depth in Lesson 25
+- Screen readers: test with VoiceOver (Mac) or NVDA (Windows)
+
+**Challenge:**
+Run an accessibility audit on a component you've built. Fix every violation. Specifically: focus ring must be visible on every interactive element, every icon must have an aria-label or aria-hidden, all color pairs must pass AA contrast. Post the audit results and the fixes.
+
+**Tools:** Chrome accessibility tools, WAVE, axe
+**Time:** 10 min read + 90 min challenge
+
+---
+
+### Lesson 36 — Responsive design — fluid, not breakpoint-based
+
+**Hook:** Breakpoints are a workaround. Fluid design is the goal.
+
+**Concept:**
+Modern CSS has tools that eliminate most breakpoints: CSS Grid with auto-fit, fluid typography with clamp(), container queries for component-level responsiveness, and aspect-ratio for image consistency. The fluid approach means your UI adapts continuously rather than snapping between fixed states.
+
+**Key concepts:**
+- clamp(): fluid type and spacing — clamp(min, preferred, max)
+- CSS Grid auto-fit: columns that appear and disappear based on available space
+- Container queries: respond to parent width, not viewport width
+- aspect-ratio: consistent proportions without JavaScript
+- min(), max(), clamp(): the mathematical CSS functions
+- When breakpoints are still right: navigation pattern changes
+
+**Code:**
+```css
+/* Fluid typography — no breakpoints needed */
+h1 { font-size: clamp(1.75rem, 4vw + 1rem, 3.5rem); }
+p  { font-size: clamp(1rem, 1.5vw + 0.5rem, 1.25rem); }
+
+/* Self-organizing grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+/* Container query */
+@container (min-width: 400px) {
+  .card { flex-direction: row; }
+}
+```
+
+**Challenge:**
+Build a product card component that works across every screen size from 320px to 1440px without a single breakpoint. Use clamp() for typography, auto-fit for any grid layout, container queries for the card's internal layout. Post the result at 5 different widths.
+
+**Tools:** CSS Grid, clamp(), container queries
+**Time:** 9 min read + 90 min challenge
+
+---
+
+## Phase 5 — Design Engineer Identity (Weeks 41–50)
+> The skills are there. Now build taste, identity, and an audience.
+
+---
+
+### Lesson 37 — Developing taste — the meta-skill
+
+**Hook:** Taste is not what you like. It is what you understand.
+
+**Concept:**
+Taste is the ability to perceive quality differences, understand why they exist, and apply that understanding to your own work. It is trained through deliberate exposure and reflection — not passive consumption. The three practices that build taste: reverse-engineering work you admire, articulating why something feels wrong, and building the same thing 5 times with intentional variation.
+
+**Key concepts:**
+- Taste vs preference: taste is about craft quality, preference is about personal style
+- The reverse engineering practice: take apart things you admire
+- The articulation practice: force yourself to explain "why" in specific terms
+- The variation practice: build the same thing multiple ways to understand the design space
+- Curating influences: who you follow shapes what you build
+- Building a personal reference library: screenshots, videos, links — organized by principle
+
+**Challenge:**
+Pick one animation or interaction that has impressed you in the last month. Reverse engineer it completely — write down every design decision you can identify. Then rebuild it from scratch without looking at the original implementation. Post your analysis and your rebuild.
+
+**Tools:** Observation, analysis, all previous technical skills
+**Time:** 12 min read + 180 min challenge
+
+---
+
+### Lesson 38 — Performance — beautiful and fast
+
+**Hook:** An animation that runs at 30fps is worse than no animation.
+
+**Concept:**
+Animation performance is binary from the user's perspective — it either feels smooth or it doesn't. The threshold is 60fps (16.67ms per frame). Anything below this is perceptibly janky. Performance comes down to one rule: only animate properties that use the compositor thread — transform and opacity. Everything else triggers layout or paint, which is expensive.
+
+**Key concepts:**
+- The rendering pipeline: JavaScript → Style → Layout → Paint → Composite
+- Compositor thread properties: transform, opacity — animate only these
+- will-change: hints to the browser to promote to its own layer
+- GPU layers: composite-only properties run on GPU — never on main thread
+- Chrome DevTools Performance tab: how to find janky animations
+- The 60fps test: record a performance profile during animation — look for long frames
+
+**Interactive demo:**
+Side-by-side: a "bad" animation (animating top/left, causing layout) vs a "good" animation (animating transform, compositor only). Performance meter shows FPS for both at 4× CPU throttle.
+
+**Challenge:**
+Find a janky animation anywhere — in your own code or in a public website. Record a performance profile proving it's janky. Fix it using compositor-only properties. Record a new profile proving the fix. Post both profiles.
+
+**Tools:** Chrome DevTools, CSS transform
+**Time:** 10 min read + 90 min challenge
+
+---
+
+### Lesson 39 — Building your design system
+
+**Hook:** One great component is a flex. A system of consistent components is craft at scale.
+
+**Concept:**
+A design system is not a component library. It is a set of decisions — tokens, principles, patterns — that make every component feel related. The token layer (color, spacing, radius, motion) is the foundation. Components built from tokens are automatically consistent. Components built from hardcoded values are accidentally inconsistent.
+
+**Key concepts:**
+- Token layers: global tokens (raw values) → semantic tokens (named by role)
+- Motion tokens: spring presets used across every component
+- Component API design: prop interfaces that are consistent across components
+- Documentation as part of the system: examples, do/don't, accessibility notes
+- Versioning: semantic versioning for breaking vs non-breaking changes
+- The dogfooding principle: use your system to build your platform
+
+**Code:**
+```javascript
+// design-tokens.js — the foundation
+export const tokens = {
+  color: {
+    brand: "oklch(58% 0.18 250)",
+    background: { primary: "...", secondary: "...", elevated: "..." },
+    text: { primary: "...", secondary: "...", tertiary: "..." },
+  },
+  space: { 1: "4px", 2: "8px", 3: "12px", 4: "16px", 6: "24px" },
+  radius: { sm: "4px", md: "8px", lg: "12px", xl: "16px", full: "9999px" },
+  motion: {
+    spring: {
+      gentle: { type: "spring", stiffness: 200, damping: 25 },
+      snappy: { type: "spring", stiffness: 400, damping: 30 },
+      bouncy: { type: "spring", stiffness: 600, damping: 20 },
+    },
+    duration: { fast: "150ms", normal: "250ms", slow: "400ms" },
+    easing: { out: "cubic-bezier(0.16, 1, 0.3, 1)", in: "..." },
+  },
+}
+```
+
+**Challenge:**
+Build a complete design system with at minimum: color tokens (light + dark), spacing scale, border radius scale, motion presets. Apply it to a set of 5 components: button, input, card, badge, and tooltip. Every value in every component must come from a token — no hardcoded values. Post the system documentation.
+
+**Tools:** React, CSS custom properties, Framer Motion
+**Time:** 12 min read + 240 min challenge
+
+---
+
+### Lesson 40 — The capstone component — reverse engineer greatness
+
+**Hook:** The gap between understanding a great interaction and being able to build it is where craft lives.
+
+**Concept:**
+This is the most important lesson in the curriculum. Choose one micro-interaction from a world-class product and rebuild it completely from scratch — without looking at the source code. The process of observation → hypothesis → implementation → comparison is how design engineers develop their most important skill: the ability to produce quality without a reference.
+
+**Suggested targets:**
+- Vercel's deployment status pill animation
+- Linear's issue priority drag-to-reorder
+- Arc Browser's split view creation gesture
+- Raycast's command palette physics
+- Notion's block drag handle appearance
+- Apple's iOS app icon long-press wiggle
+
+**Process:**
+1. Record a screen capture of the original (30 seconds)
+2. Watch it 20 times. Write down every visual decision you notice.
+3. Build it from scratch. Don't look at source code.
+4. Compare side by side. What did you miss?
+5. Document the gap — what design decisions didn't you notice until comparison?
+
+**Challenge:**
+Complete the full process above. Post: the original recording, your rebuild, and your gap analysis. The gap analysis is the most important part — it reveals what your eye doesn't yet see.
+
+**The bar:**
+Passing = functionally equivalent rebuild. Great = gap analysis identifies at least 5 design decisions you didn't notice on first observation.
+
+**Tools:** All previous lessons
+**Time:** 20 min read + 300 min challenge
+
+---
+
+### Lesson 41 — Building in public — the audience strategy
+
+**Hook:** You don't need to be an expert. You need to be one step ahead and willing to document it.
+
+**Concept:**
+Building in public is a content strategy, not a personality type. It works because the process of learning is more relatable and shareable than the polished result. Every challenge in this curriculum is a potential tweet. Every reverse-engineering session is a potential thread. The design engineer who documents their thinking accumulates credibility faster than one who only ships finished work.
+
+**Key concepts:**
+- The 3-part hook for technical content: surprising claim → concrete example → payoff
+- Thread structure: hook → 5 teaching points → summary → CTA
+- The video rule: every animation tweet needs a video, not a screenshot
+- Daily vs weekly: daily short (observation, WIP screenshot) + weekly long (full lesson)
+- Engagement: reply to every comment in the first 2 hours — algorithm signal
+- The teardown format: pick a great UI, explain 3–5 decisions, show the code
+
+**Challenge:**
+Write and post 7 tweets — one per day for a week. Each must be a real observation about UI craft with a visual. No generic tips. Specific, opinionated, visual. Post the thread links.
+
+**The bar:**
+Passing = 7 posts published. Great = at least one gets 20+ likes organically — which means the hook worked.
+
+**Tools:** X/Twitter, screen recording
+**Time:** 10 min read + ongoing
+
+---
+
+### Lesson 42 — Your personal interface guidelines
+
+**Hook:** Rauno has his web interface guidelines. What are yours?
+
+**Concept:**
+A personal interface guidelines document is a public statement of your design philosophy. It forces clarity — vague taste becomes specific principles. It signals expertise — anyone who reads it knows immediately what you stand for. It creates consistency — every project you ship is filtered through the same lens. Rauno's guidelines are among the most shared design engineering resources on the web. Yours can be too.
+
+**Key concepts:**
+- The format: short, declarative statements ("Inputs should always...") not essays
+- Categories: interaction, motion, typography, color, accessibility
+- Specificity: "use spring animations for interactive elements" not "make things feel alive"
+- The anti-patterns section: what you specifically avoid
+- Publishing: your platform + GitHub README + X/Twitter link in bio
+
+**Challenge:**
+Write your personal interface guidelines. Minimum 20 principles across at least 4 categories. Publish them as a page on your platform. Post the link on X. These must reflect your actual beliefs formed through this curriculum — not generic advice.
+
+**The bar:**
+Passing = 20 specific principles published. Great = at least 5 principles are ones that most tutorials would NOT include — they come from your own observations.
+
+**Tools:** Writing, your platform
+**Time:** 15 min read + 180 min challenge
+
+---
+
+### Lesson 43 — Your OS-style portfolio
+
+**Hook:** Rauno's portfolio is his most viral piece of work. It is also a lesson in everything he believes about UI.
+
+**Concept:**
+Your portfolio is not a list of projects. It is a live demonstration of everything you've learned. The design engineers with memorable portfolios treat the portfolio itself as the project — the UI is the work. Rauno's OS-style portfolio, Basement Studio's immersive site, Paco Coursey's minimal precision — each is instantly identifiable and demonstrates craft before a single project is seen.
+
+**Key concepts:**
+- The portfolio as demo: every interaction teaches your visitor something
+- Choosing an aesthetic direction: what does YOUR design philosophy look like as a site
+- The signature detail: one thing that will be screenshotted and shared
+- Performance: a portfolio that lags destroys the trust you're trying to build
+- Case studies vs demos: design engineers show working demos, not screenshots
+
+**Challenge:**
+Design (on paper or Figma first) your portfolio concept. Define: the aesthetic direction, the signature interaction, and 3 projects you'll feature. Build the first page — the landing/home. It must contain at least one custom interaction that demonstrates your craft. Post the concept and the WIP.
+
+**The bar:**
+Passing = concept defined and first page built. Great = the signature interaction is something you invented, not something you've seen before.
+
+**Tools:** All previous lessons, Next.js
+**Time:** 15 min read + ongoing project
+
+---
+
+### Lesson 44 — Free tool strategy — compounding distribution
+
+**Hook:** A lesson gets read once. A tool gets bookmarked, shared, and discovered forever.
+
+**Concept:**
+Free tools are the highest-leverage content a design engineer can ship. They drive search traffic (people searching for "spring curve visualizer" find your tool), they get bookmarked and reshared months after release, and they demonstrate expertise in a way that a blog post cannot. The ideal tool: solves one specific problem, gives immediate value, has a shareable output (URL with state, PNG export, copy button).
+
+**Suggested tools:**
+- Spring curve visualizer with shareable URL
+- OKLCH palette generator with CSS export
+- Animation duration picker with real preview
+- Easing curve visualizer with cubic-bezier output
+- Font scale generator with CSS variables output
+- Contrast checker with OKLCH color input
+
+**Key concepts:**
+- Single purpose: solve one problem completely
+- Shareable state: configuration encoded in URL parameters
+- Zero friction: no sign-up, no download, instant value
+- The "Tweet this" button: pre-fill a tweet with the tool URL and a description
+- HN Show HN: the right title, the right first comment, the right timing (Tuesday/Wednesday morning US time)
+
+**Challenge:**
+Build and deploy one free tool. It must be live at a real URL on your platform or subdomain. Submit it to Hacker News as a Show HN post. Document the submission results (upvotes, comments, traffic spike). Post the URL on X.
+
+**The bar:**
+Passing = tool live, HN submitted. Great = tool gets 10+ HN upvotes, which means real people found it useful.
+
+**Tools:** Next.js, Vercel, all previous lessons
+**Time:** 15 min read + 480 min build
+
+---
+
+### Lesson 45 — The teardown method — content that compounds
+
+**Hook:** You can build an audience teaching people to see what they're already looking at.
+
+**Concept:**
+The teardown is the most powerful content format for design engineers. It requires no original design work — you are analyzing existing work and making the invisible visible. Done well, a teardown teaches the reader to see, credits the original designers, and positions you as someone with developed taste. The format is repeatable — there is infinite source material.
+
+**Structure of a great teardown:**
+1. The product/interaction (clear reference)
+2. The observation — what you noticed that most people miss
+3. The why — the design reasoning behind it
+4. The how — a rough code/technique explanation
+5. The principle — the generalizable lesson
+6. Your take — brief opinion
+
+**Challenge:**
+Publish your best teardown. Pick a world-class interaction you genuinely admire. Write the full teardown — all 6 parts. Publish it as a lesson on your platform AND as a Twitter thread. The thread must have at least 6 tweets. Post the links.
+
+**The bar:**
+Passing = teardown published in both formats. Great = your observation in point 2 is something the original design team would nod at — it is real, specific, and non-obvious.
+
+**Tools:** Writing, screen recording, your platform
+**Time:** 15 min read + 180 min challenge
+
+---
+
+### Lesson 46 — Email list strategy — owned audience
+
+**Hook:** A Twitter follower can disappear overnight. An email subscriber chose you twice.
+
+**Concept:**
+An email list is the only audience you own. No algorithm. No platform risk. The conversion from website visitor to email subscriber requires one thing: a strong reason to subscribe. "Subscribe for updates" is not a reason. "Get the next lesson delivered" is. "Join 1,200 developers learning design engineering" is. The subscribe CTA must answer: what do I get, when do I get it, and why do I want it?
+
+**Key concepts:**
+- The double opt-in: subscribe → confirm → welcome — clean list, better deliverability
+- The welcome email: most important email you'll ever send — deliver value immediately
+- Email as lesson delivery: not a newsletter, a learning sequence
+- Subject line = lesson hook: the same hook formula from the lesson works in email
+- Resend + React Email: the modern stack for transactional and marketing email
+- Unsubscribe gracefully: a one-click unsubscribe preserves reputation
+
+**Challenge:**
+Set up Resend, write your welcome email sequence (welcome + first 3 lesson emails), and embed a subscribe form on your platform. Post the welcome email subject line on X and ask people if they would open it.
+
+**The bar:**
+Passing = email flow live end-to-end. Great = the welcome email delivers immediate value — by the end of it, the subscriber has learned something, not just been told what's coming.
+
+**Tools:** Resend, React Email, your platform
+**Time:** 10 min read + 180 min challenge
+
+---
+
+### Lesson 47 — Monetization — when and how
+
+**Hook:** Free is a strategy. Paid is a business. Know which one you're doing and why.
+
+**Concept:**
+The right time to introduce monetization is when people are asking for more than you're giving — not when you've decided it's time. At 1,000 email subscribers, you have enough signal to know what they'd pay for. Survey them with 3 options. Build the one that wins. The free tier stays free — forever. That is the trust signal and the distribution engine.
+
+**Monetization options for a design engineering platform:**
+- Pro subscription: additional lessons, code downloads, private Discord
+- Component kit: a downloadable Framer Motion component library (ties to Ruixen UI)
+- Video course: the walkthrough format for complex lessons
+- Consulting: 1:1 code review, design critiques — high value, doesn't scale
+- Sponsorship: brand sponsorship on lessons once you have 5k+ monthly readers
+
+**Challenge:**
+Write and send a survey to your email list (minimum 5 questions about what they'd pay for). Analyze the results. Write a 1-page product spec for the winning option. Do not build it yet — just spec it. Post the anonymized survey results on X.
+
+**The bar:**
+Passing = survey sent and results analyzed. Great = the product spec makes a specific bet about who will pay, how much, and what they get — not a vague "premium tier."
+
+**Tools:** Typeform or Tally (free), email list
+**Time:** 10 min read + 60 min challenge
+
+---
+
+### Lesson 48 — Collaborations and community
+
+**Hook:** The design engineer community is small, high-trust, and extremely generous. Participate.
+
+**Concept:**
+The fastest way to grow as a design engineer is to be embedded in the community of people doing the same work. This means contributing to open source, collaborating on projects, and being known as someone who gives back — shares knowledge, credits others, and engages genuinely. The community around design engineering — shadcn, Rauno, Emil, Sam Selikoff, Josh Comeau, Paco Coursey — is accessible if you approach it correctly.
+
+**Key concepts:**
+- How to approach big accounts: add genuine value, don't ask for anything
+- Open source contributions: fix a real bug or add a real feature — no trivial PRs
+- Co-created content: build something together with another creator in your space
+- Discord and communities: Framer Motion Discord, Buildspace, developer Discords
+- Give before you ask: build reputation before leveraging it
+
+**Challenge:**
+Make one meaningful contribution to any open source design engineering project. It must be code or documentation — not just opening an issue. Post the PR/commit link. Then reply to one tweet from a design engineer you respect with a genuine observation that adds to their point (not just agreement).
+
+**The bar:**
+Passing = PR submitted, genuine reply made. Great = PR gets merged.
+
+**Tools:** GitHub, X/Twitter
+**Time:** 10 min read + variable
+
+---
+
+### Lesson 49 — Advanced Framer Motion — the techniques nobody teaches
+
+**Hook:** The Framer Motion docs teach you the API. This lesson teaches you the patterns.
+
+**Concept:**
+After building dozens of components with Framer Motion, certain patterns emerge that solve hard problems elegantly. These are not in the documentation. They come from debugging, experimenting, and studying other people's source code. This lesson is a collection of advanced patterns: the layout animation gotchas, the custom exit animations, the motion value composition tricks.
+
+**Key concepts:**
+- layout animation with overflow: hidden — the gotcha that breaks everything
+- Custom exit animation based on exit direction
+- useMotionValueEvent: reacting to motion value changes without re-renders
+- useAnimationFrame: precise per-frame calculations
+- Motion value composition: chain transforms with useTransform
+- The forwardRef pattern: exposing animation controls to parent components
+- LayoutGroup: coordinating layout animations across component boundaries
+
+**Code:**
+```jsx
+// Exit animation that knows its direction
+function SlideRoute({ direction, children }) {
+  const x = direction === "forward" ? "100%" : "-100%"
+  return (
+    <motion.div
+      initial={{ x }}
+      animate={{ x: 0 }}
+      exit={{ x: direction === "forward" ? "-100%" : "100%" }}
+      transition={springs.snappy}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+// Motion value chain
+const x = useMotionValue(0)
+const rotate = useTransform(x, [-200, 200], [-30, 30])
+const scale = useTransform(x, [-200, 0, 200], [0.8, 1, 0.8])
+const opacity = useTransform(
+  x,
+  [-200, -100, 0, 100, 200],
+  [0.5, 1, 1, 1, 0.5]
+)
+```
+
+**Challenge:**
+Build a multi-page application with directional page transitions. Forward navigation slides left, backward slides right. Each page transition must be spring-based. The route change must handle rapid navigation (clicking forward before the transition finishes). Post the result.
+
+**The bar:**
+Passing = directional transitions working correctly. Great = rapid navigation handled gracefully — no transition glitch when clicking before the previous transition finishes.
+
+**Tools:** Framer Motion, React Router / Next.js App Router
+**Time:** 12 min read + 120 min challenge
+
+---
+
+### Lesson 50 — Ship your first product
+
+**Hook:** The platform was the funnel. The audience is real. The skills are built. Now ship the thing.
+
+**Concept:**
+Everything in this curriculum has been building toward this. You have skills, taste, an audience, and credibility. This lesson is about translating that into a product. The product should be the natural extension of what you've been teaching — something your email subscribers would immediately understand the value of, because you've been teaching them to value it.
+
+**Process:**
+1. Survey results from Lesson 47 — what did they want?
+2. Define the smallest version that delivers the core value
+3. Set a ship date — 4 weeks from today
+4. Build in public — post weekly WIP updates
+5. Launch to email list first (48-hour early access)
+6. Then X, then Product Hunt if appropriate
+
+**Key launch principles:**
+- Email list first: they trusted you before anyone else
+- Early access, not beta: "early access" implies value, "beta" implies incomplete
+- Pricing: charge from day one or make it genuinely free — never "free for now"
+- The launch tweet: demo video + one sentence describing who it's for + link
+- Collect testimonials: the first 10 customers are the most important social proof
+
+**Challenge:**
+This is the final challenge: launch your product. It must be live, accepting users or purchases, before this lesson is considered complete. Post the launch tweet, the Product Hunt submission if applicable, and the first week's results (signups, revenue, feedback). This is the real bar.
+
+**The bar:**
+Passing = product live, at least 10 people have used or purchased it. Great = revenue positive on launch day.
+
+**Tools:** Everything
+**Time:** Ongoing
+
+---
+
+## Phase 6 — The Ceiling (Weeks 51–60)
+> This is where most design engineers stop. Go further.
+
+---
+
+### Lesson 51 — Disney's 12 principles applied to UI
+
+**Hook:** Pixar animators spend weeks on curves that last 0.3 seconds. Here is what they know that UI developers don't.
+
+**Concept:**
+Disney's 12 principles of animation were codified in 1981 by Frank Thomas and Ollie Johnston. They describe how motion creates the illusion of life. Every principle maps directly to UI animation — not as metaphor, but as technique. Most UI developers know "ease in and ease out" from easing curves. That is principle 6 of 12. The other 11 are equally applicable and almost never taught in a UI context.
+
+**The 12 principles mapped to UI:**
+
+1. **Squash and stretch** — buttons that compress on press and spring back. The scale on active state (0.96) is squash. The spring overshoot on release is stretch.
+2. **Anticipation** — a slight backward motion before a forward action. A menu that dips 2px before sliding up. Telegraphs intent.
+3. **Staging** — one thing moves at a time. Stagger exists because simultaneous motion has no hierarchy.
+4. **Straight ahead vs pose-to-pose** — in UI: spring (straight ahead, calculates each frame) vs keyframe (pose-to-pose, defined endpoints).
+5. **Follow through and overlapping action** — when a panel stops, its contents continue slightly. The `transition-delay` technique for children.
+6. **Slow in and slow out** — easing. Already covered, but now understood in full context.
+7. **Arcs** — motion follows curved paths in nature. CSS `offset-path` for arc-based movement.
+8. **Secondary action** — a tooltip that fades in while the button is still springing. Supporting action that enriches the primary.
+9. **Timing** — duration communicates weight. A heavy modal takes longer to settle than a lightweight tooltip.
+10. **Exaggeration** — the bounce that is 20% more than realistic feels more satisfying than realistic. The 1.05 hover scale vs 1.01.
+11. **Solid drawing** — in UI: depth and dimension through shadow, blur, and z-index layering.
+12. **Appeal** — the intangible. Does it make you want to interact with it again?
+
+**Interactive demo:**
+Each of the 12 principles demonstrated with a live UI component. Toggle each principle on/off to feel its presence and absence. The difference between principle-on and principle-off is the lesson.
+
+**Code:**
+```jsx
+// Principle 2: Anticipation — dip before rise
+<motion.div
+  animate={isOpen ? {
+    y: [0, 4, -200],        // dip 4px first, then fly up
+    transition: {
+      duration: 0.4,
+      times: [0, 0.15, 1],
+      ease: ["easeIn", "easeOut"]
+    }
+  } : { y: 0 }}
+/>
+
+// Principle 5: Follow-through — content trails the container
+<motion.div animate={{ x: isOpen ? 0 : -300 }}>
+  <motion.div
+    animate={{ x: isOpen ? 0 : -300 }}
+    transition={{ delay: 0.05 }} // slightly behind parent
+  >
+    {content}
+  </motion.div>
+</motion.div>
+
+// Principle 7: Arc motion with offset-path
+.element {
+  offset-path: path("M 0 0 Q 150 -100 300 0"); /* quadratic bezier arc */
+  animation: arc-move 600ms var(--ease-out) forwards;
+}
+@keyframes arc-move {
+  from { offset-distance: 0%; }
+  to   { offset-distance: 100%; }
+}
+```
+
+**Deep dive:**
+Why these principles were discovered by hand-drawn animators but apply perfectly to software interfaces. The physics connection: most principles are approximations of real-world physics that the human nervous system has been calibrated to expect. When UI motion violates them, it registers as uncanny — wrong in a way users feel but cannot name.
+
+**Challenge:**
+Take any component you built in a previous lesson. Identify which of the 12 principles it currently uses (probably 1–2). Add at least 3 more principles deliberately. Document which principles you added and why. Post the before/after with annotations labeling each principle.
+
+**The bar:**
+Passing = 3+ principles added and labeled. Great = the result feels like a different quality tier — the principles compound into something that feels genuinely alive, not just animated.
+
+**Tools:** Framer Motion, CSS animations
+**Time:** 14 min read + 120 min challenge
+
+---
+
+### Lesson 52 — Variable fonts — typography that moves
+
+**Hook:** A font that is simultaneously thin and bold, condensed and wide, depending on what you need. Variable fonts make this possible in a single file.
+
+**Concept:**
+Variable fonts are a single font file that contains the entire design space of a typeface — from thin to black, condensed to expanded, slanted to upright. The axes are CSS custom properties that can be animated. This means typography itself can be an animation — words that change weight on hover, text that responds to scroll position, headlines that breathe.
+
+**Key concepts:**
+- font-variation-settings: the CSS property that controls variable axes
+- Standard axes: wght (weight), wdth (width), ital (italic), slnt (slant), opsz (optical size)
+- Custom axes: font-specific tags like GRAD (grade), XHGT (x-height)
+- Optical size (opsz): the axis that makes small text more legible and large text more refined
+- Animating variable fonts: use CSS transitions on font-variation-settings
+- Performance: one network request for the entire type system vs multiple font files
+
+**Interactive demo:**
+A headline with live sliders for weight (100–900), width (75–125), and optical size. An animated demo where text weight responds to scroll position. A hover effect where letters individually increase in weight on cursor proximity.
+
+**Code:**
+```css
+/* Animate font weight on hover */
+.heading {
+  font-variation-settings: 'wght' 400, 'wdth' 100;
+  transition: font-variation-settings 200ms var(--ease-out);
+}
+.heading:hover {
+  font-variation-settings: 'wght' 700, 'wdth' 95;
+}
+
+/* Scroll-driven weight — requires @property */
+@property --font-weight {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 400;
+}
+
+.scroll-text {
+  font-variation-settings: 'wght' var(--font-weight);
+  animation: weight-on-scroll linear;
+  animation-timeline: scroll();
+}
+@keyframes weight-on-scroll {
+  from { --font-weight: 300; }
+  to   { --font-weight: 800; }
+}
+
+/* Per-letter proximity effect with JS */
+letters.forEach((letter, i) => {
+  const distance = Math.abs(mouseX - letterCenters[i])
+  const weight = mapRange(distance, 0, 100, 800, 300)
+  letter.style.fontVariationSettings = `'wght' ${weight}`
+})
+```
+
+**Deep dive:**
+The history of variable fonts — OpenType 1.8 specification, Apple/Google/Microsoft/Adobe collaboration. Why optical sizing exists: type designed for 12px looks different to type designed for 72px even at the same rendered size. Fonts with opsz axis automatically adjust at different sizes.
+
+**Challenge:**
+Build a hero section where the headline uses a variable font. On scroll, the weight increases from thin (300) to black (800) as the section reaches the viewport center. Individual letters respond to cursor proximity — letters nearest the cursor get heavier. Post the result using a variable font (Inter, Recursive, or Fraunces — all free with variable axes).
+
+**The bar:**
+Passing = scroll-driven weight animation working. Great = the per-letter proximity effect uses a smooth distance-to-weight mapping that feels like the cursor has magnetic weight.
+
+**Tools:** CSS @property, scroll-timeline, JavaScript
+**Time:** 11 min read + 120 min challenge
+
+---
+
+### Lesson 53 — View Transitions API — native browser morphing
+
+**Hook:** Framer Motion's layoutId is a polyfill for what the browser now does natively. Meet the View Transitions API.
+
+**Concept:**
+The View Transitions API is a native browser feature that captures the before and after states of a DOM change, then smoothly animates between them — without any JavaScript animation library. It works for page navigations (the killer use case), in-page state changes, and cross-document transitions in MPA (multi-page apps). It is the most significant browser animation primitive since CSS transitions.
+
+**Key concepts:**
+- document.startViewTransition(): wraps a DOM update in a transition
+- ::view-transition-old and ::view-transition-new: the pseudo-elements to style
+- view-transition-name: CSS property that creates a named transition (like layoutId)
+- Cross-document transitions: `@view-transition { navigation: auto }` in CSS
+- Fallback: feature detection — always provide a no-transition fallback
+- Next.js integration: unstable_ViewTransition wrapper component (experimental)
+
+**Interactive demo:**
+Three demos: (1) page navigation with a cross-fade, (2) a card that morphs into a detail view using view-transition-name, (3) a list reorder with view transitions. Each shows the CSS needed alongside.
+
+**Code:**
+```javascript
+// Basic in-page transition
+async function updateUI() {
+  if (!document.startViewTransition) {
+    // Fallback for unsupported browsers
+    applyDOMChanges()
+    return
+  }
+
+  const transition = document.startViewTransition(() => {
+    applyDOMChanges()
+  })
+
+  await transition.finished
+}
+
+// Named element transition (like layoutId)
+// In CSS:
+.card { view-transition-name: card-1; }
+.card-detail { view-transition-name: card-1; }
+
+// Customize the transition
+::view-transition-old(card-1) {
+  animation: 300ms ease-out fade-out;
+}
+::view-transition-new(card-1) {
+  animation: 300ms ease-out fade-in;
+}
+
+// Cross-document (MPA page navigation)
+/* In CSS — that's all you need */
+@view-transition {
+  navigation: auto;
+}
+```
+
+**Deep dive:**
+Why this matters: Framer Motion's layoutId requires React. View Transitions API works with any framework, any DOM update, and is zero-dependency. The performance is exceptional because the browser handles it at the compositor level. The future: as browser support reaches 100%, this replaces most use cases for animation libraries in navigation scenarios.
+
+**Challenge:**
+Build a photo gallery using the View Transitions API. Clicking a thumbnail morphs it into a full-screen view using `view-transition-name`. The transition back collapses it to the grid position. Zero Framer Motion — native browser only. Post the result.
+
+**The bar:**
+Passing = morph transition working correctly. Great = the transition feels as smooth as Framer Motion's layoutId — because it should, since they use the same underlying technique.
+
+**Tools:** View Transitions API, CSS, vanilla JS or React
+**Time:** 11 min read + 90 min challenge
+
+---
+
+### Lesson 54 — React Three Fiber — 3D on the web
+
+**Hook:** The particle systems and 3D product showcases on award-winning sites are not magic. They are Three.js with React bindings.
+
+**Concept:**
+React Three Fiber (R3F) is a React renderer for Three.js — the most widely used 3D library on the web. It allows you to build 3D scenes using JSX, integrating naturally with the React component model. For design engineers, R3F is not about building games — it is about adding depth, materiality, and spatial relationships to interfaces that flat CSS cannot express.
+
+**Key concepts:**
+- The Three.js scene graph: Scene → Camera → Light → Mesh (Geometry + Material)
+- R3F: `<Canvas>` replaces the Three.js setup boilerplate
+- useFrame: the render loop hook — runs every frame
+- drei: the helper library for common Three.js patterns (OrbitControls, Environment, Text3D)
+- Performance: R3F automatically batches updates and uses the render loop correctly
+- When to use 3D: hero sections, product showcases, loading screens — not content areas
+
+**Interactive demo:**
+Three progressive demos: (1) a floating 3D card with mouse-reactive tilt, (2) a particle system that responds to mouse position, (3) a 3D product showcase with environment lighting. All built with R3F.
+
+**Code:**
+```jsx
+import { Canvas, useFrame } from '@react-three/fiber'
+import { useRef } from 'react'
+
+// A rotating box — the Hello World of R3F
+function RotatingBox() {
+  const meshRef = useRef()
+
+  useFrame((state, delta) => {
+    meshRef.current.rotation.x += delta * 0.5
+    meshRef.current.rotation.y += delta * 0.3
+  })
+
+  return (
+    <mesh ref={meshRef}>
+      <boxGeometry args={[1, 1, 1]} />
+      <meshStandardMaterial color="oklch(70% 0.2 250)" />
+    </mesh>
+  )
+}
+
+// Mouse-reactive tilt card
+function TiltCard() {
+  const meshRef = useRef()
+  useFrame((state) => {
+    const { x, y } = state.mouse
+    meshRef.current.rotation.x = y * 0.3
+    meshRef.current.rotation.y = x * 0.3
+  })
+
+  return (
+    <mesh ref={meshRef}>
+      <planeGeometry args={[3, 2, 1]} />
+      <meshStandardMaterial map={cardTexture} />
+    </mesh>
+  )
+}
+
+export function Scene() {
+  return (
+    <Canvas camera={{ position: [0, 0, 5], fov: 45 }}>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[10, 10, 5]} intensity={1} />
+      <TiltCard />
+    </Canvas>
+  )
+}
+```
+
+**Deep dive:**
+Why Three.js matters for design engineers: products like Stripe, Apple, and Lusion use 3D not as gimmick but as a material — it communicates quality, materiality, and dimensionality that flat CSS cannot. The barrier to entry has dropped dramatically with R3F. The `@react-three/drei` helpers package makes 90% of common 3D UI patterns available in 5 lines of code.
+
+**Challenge:**
+Build a hero section with a 3D element — your choice of what. It must react to mouse position (rotation or position). It must have correct lighting (at least ambient + directional). It must not affect page performance — confirm 60fps on a mid-range device. Post the result.
+
+**The bar:**
+Passing = 3D element present, mouse-reactive, 60fps. Great = the 3D element feels like it belongs in the design — it communicates something that a flat version could not.
+
+**Tools:** React Three Fiber, @react-three/drei, Framer Motion (for non-3D parts)
+**Time:** 14 min read + 180 min challenge
+
+---
+
+### Lesson 55 — Rive — production animation files
+
+**Hook:** Lottie plays back animations. Rive makes them interactive. The difference is everything.
+
+**Concept:**
+Rive is a design tool and runtime for interactive animations. Unlike Lottie (which plays back pre-baked animations from After Effects), Rive animations have state machines — they respond to user input, game state, data, and time. The result is animations that are far smaller than video, far more capable than CSS, and far more interactive than Lottie. It is increasingly the standard for production-quality animated UI elements: onboarding flows, loading states, empty states, and interactive illustrations.
+
+**Key concepts:**
+- Rive vs Lottie: Rive has state machines, Lottie does not
+- The Rive state machine: inputs (boolean, number, trigger) control which animation plays
+- The Rive React runtime: `useRive` hook for React integration
+- File size: Rive files are vector-based and typically 10–50KB
+- When to use Rive: when the animation has multiple states that respond to UI state
+- When NOT to use Rive: simple CSS animations — don't reach for a tool that requires a separate design app for trivial cases
+
+**Interactive demo:**
+Three Rive animations embedded: (1) a loading spinner with multiple speed states, (2) an empty state illustration that reacts to button hover, (3) a character that responds to mouse position. Each with the `useRive` integration code.
+
+**Code:**
+```jsx
+import { useRive, useStateMachineInput } from '@rive-app/react-canvas'
+
+function InteractiveAnimation() {
+  const { rive, RiveComponent } = useRive({
+    src: '/animations/hero.riv',
+    stateMachines: 'State Machine 1',
+    autoplay: true,
+  })
+
+  // Boolean input — connects to a state machine input in Rive
+  const isHovered = useStateMachineInput(rive, 'State Machine 1', 'isHovered')
+
+  return (
+    <div
+      onMouseEnter={() => { if (isHovered) isHovered.value = true }}
+      onMouseLeave={() => { if (isHovered) isHovered.value = false }}
+    >
+      <RiveComponent style={{ width: 400, height: 400 }} />
+    </div>
+  )
+}
+```
+
+**Deep dive:**
+The production case for Rive: Duolingo rebuilt their entire mascot animation system in Rive. Linear uses Rive for their empty states. The file size argument: a 5-second looping character animation in video is 500KB–2MB. In Rive, the same animation is 20–80KB and is responsive and interactive. The design tool is free for personal use.
+
+**Challenge:**
+Download the free Rive editor. Create a simple animated illustration with at least 2 states (e.g., idle and active, or empty and loaded). Integrate it into a React component using `useRive`. The state should respond to a real UI interaction — button click, form completion, or hover. Post the result.
+
+**The bar:**
+Passing = Rive animation integrated and state transitions working. Great = the state transition timing feels designed — not just switched instantly between states.
+
+**Tools:** Rive editor (free), @rive-app/react-canvas
+**Time:** 12 min read + 180 min challenge
+
+---
+
+### Lesson 56 — Composition and layout theory
+
+**Hook:** The reason some pages feel instantly trustworthy and others feel chaotic has nothing to do with color or animation. It is layout.
+
+**Concept:**
+Layout is the spatial organization of elements on a page. It communicates hierarchy, relationship, rhythm, and meaning before a single word is read. Design engineers who understand layout theory can create pages that feel right before any content is applied — the skeleton itself communicates quality. The principles come from centuries of print design and apply directly to screens.
+
+**Key concepts:**
+- The golden ratio and rule of thirds: natural proportions the eye finds pleasing
+- The column grid: 12 columns for flexibility, 4 columns for simplicity
+- The baseline grid: vertical rhythm — all text sits on the same invisible lines
+- Asymmetric layout: intentional imbalance creates tension and interest
+- The Z-pattern and F-pattern: how eyes scan different page types
+- Negative space as composition: what you leave empty is as designed as what you fill
+- Breaking the grid: knowing when and how to violate the grid for emphasis
+
+**Interactive demo:**
+A page builder with grid overlay toggle. Students can adjust column count, gutter, and margin. Examples of symmetric vs asymmetric layouts using the same content. The golden ratio demonstrated on real product layouts.
+
+**Code:**
+```css
+/* The editorial layout system */
+.layout {
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--space-6), 1fr)
+    [wide-start] minmax(0, 200px)
+    [content-start] min(65ch, 100%)
+    [content-end] minmax(0, 200px)
+    [wide-end] minmax(var(--space-6), 1fr)
+    [full-end];
+}
+
+/* Full bleed */
+.full  { grid-column: full; }
+/* Wide breakout */
+.wide  { grid-column: wide; }
+/* Content width */
+.content { grid-column: content; }
+```
+
+**Deep dive:**
+The history of the grid in print design — Jan Tschichold's New Typography, the Swiss International Style, Josef Müller-Brockmann's Grid Systems. How these principles migrated to digital. Why breaking a grid intentionally requires understanding the grid deeply first.
+
+**Challenge:**
+Design and build an editorial layout for a long-form article. It must use a named column grid, have at least one "full bleed" element that breaks out of the content column, and demonstrate the baseline grid through consistent vertical rhythm. Post the result.
+
+**The bar:**
+Passing = named column grid implemented correctly. Great = the layout has a deliberate asymmetric element that creates tension — and it feels intentional, not like a mistake.
+
+**Tools:** CSS Grid, layout theory
+**Time:** 12 min read + 120 min challenge
+
+---
+
+### Lesson 57 — Motion design principles from film
+
+**Hook:** The cuts in a film are invisible when they are right. The same is true of transitions in UI.
+
+**Concept:**
+Film editing and UI transitions share the same fundamental goal: moving the viewer through time and space without breaking their sense of continuity. Film editors developed a vocabulary of cuts — match cuts, L-cuts, J-cuts, jump cuts — that map directly to UI transition patterns. Understanding why certain film transitions feel invisible while others feel jarring gives design engineers a principled basis for every transition they build.
+
+**Key concepts:**
+- The match cut: two scenes connected by a shared shape, color, or motion (maps to shared layout animation)
+- The L-cut: audio from the next scene starts before the visual cut (maps to staggered transitions where elements from the new state begin entering before the old state has fully left)
+- The jump cut: a deliberate break in continuity for emphasis (maps to mode="wait" transitions)
+- Continuity of direction: if a character moves left, the camera cut maintains spatial orientation. In UI: directional slide transitions must maintain spatial consistency
+- The 30-degree rule: camera cuts must change angle by at least 30 degrees to avoid a jump cut feeling
+- Cutting on action: the most invisible cut happens mid-motion
+
+**Interactive demo:**
+Side-by-side comparison of film cuts and their UI equivalents. Match cut → shared layout animation. L-cut → staggered enter/exit. Each with interactive demos showing the correct and incorrect version.
+
+**Code:**
+```jsx
+// The L-cut equivalent: new content starts entering before old content finishes leaving
+// Wrong: mode="wait" for a navigation transition
+<AnimatePresence mode="wait">
+  <motion.div
+    key={route}
+    exit={{ opacity: 0 }}      // old page fully leaves first
+    initial={{ opacity: 0 }}   // then new page enters
+    animate={{ opacity: 1 }}
+  />
+</AnimatePresence>
+
+// Right: overlap the transition (the L-cut)
+// Exit and enter simultaneously, but staggered
+<AnimatePresence mode="sync">
+  <motion.div
+    key={route}
+    exit={{ opacity: 0, x: -20, transition: { duration: 0.2 } }}
+    initial={{ opacity: 0, x: 20 }}
+    animate={{ opacity: 1, x: 0, transition: { delay: 0.1 } }}
+  />
+</AnimatePresence>
+```
+
+**Deep dive:**
+Walter Murch's "In the Blink of an Eye" — the seminal book on film editing. Murch's 6 criteria for the ideal cut, mapped to UI transitions. Why the most polished UI transitions feel invisible: they follow the same grammar the audience already knows from 100 years of film.
+
+**Challenge:**
+Build a multi-page application where every page transition uses a different film editing principle. Forward navigation uses a match cut (shared element between pages). Back navigation uses a jump cut (immediate, deliberate). A modal uses an L-cut (content starts appearing before the modal is fully open). Post the result with annotations labeling which principle each transition uses.
+
+**The bar:**
+Passing = 3 distinct transition types with labeled principles. Great = you can articulate in your post caption why each principle was appropriate for that specific navigation pattern.
+
+**Tools:** Framer Motion, React, film theory
+**Time:** 13 min read + 120 min challenge
+
+---
+
+### Lesson 58 — Design critique — giving and receiving feedback
+
+**Hook:** The ability to give a precise critique is as rare and valuable as the ability to design well.
+
+**Concept:**
+Design critique is a structured practice for improving work through feedback. It is not "I like/don't like this." It is: what is the work trying to achieve, does it achieve it, and what specific changes would move it closer to that goal. Design engineers who can give precise, actionable critique become indispensable on teams. Those who can receive critique without defensiveness grow faster than anyone.
+
+**Key concepts:**
+- The critique structure: goal → observation → interpretation → suggestion
+- Separating observation from interpretation: "the button is red" (observation) vs "the button feels alarming" (interpretation)
+- The "I notice / I wonder / what if" format: non-prescriptive critique
+- Critiquing motion: be specific about what property, what timing, what feels wrong
+- Receiving critique: write down every note before responding to any of them
+- The 24-hour rule: don't defend or dismiss critique immediately — sit with it
+
+**Interactive demo:**
+A before/after UI with a recorded critique walkthrough. Students hear how to narrate a critique and practice critiquing 3 different components using the structured format.
+
+**Challenge:**
+Record a 3-minute video critique of any design engineering work you find on X or Dribbble. Use the goal → observation → interpretation → suggestion structure for each point. Post the video publicly, tag the creator (respectfully), and explain you're practicing critique as a skill. Post the link.
+
+**The bar:**
+Passing = 3-minute critique with structured format. Great = at least one critique point is about motion/interaction specifically — not just layout or color.
+
+**Tools:** Screen recording, structured critique framework
+**Time:** 10 min read + 90 min challenge
+
+---
+
+### Lesson 59 — Contributing to open source design systems
+
+**Hook:** One merged PR to shadcn/ui teaches you more about component architecture than 10 tutorials.
+
+**Concept:**
+Contributing to open source design systems — shadcn/ui, Radix Primitives, Ariakit, React Aria — is the highest-leverage learning and networking activity available to a design engineer. You read production-quality code written by the best design engineers in the world, you solve real problems, and you build a public track record that hiring managers can see. The reputation compound is significant.
+
+**Key concepts:**
+- Finding good first issues: "good first issue" + "help wanted" labels on GitHub
+- The types of contributions: bug fix, documentation, new component, accessibility improvement
+- Reading the codebase before contributing: understand the patterns before adding to them
+- PR quality: one change per PR, comprehensive test coverage, follows existing code style
+- The communication: clear PR description, before/after screenshots for visual changes
+- Building relationships: consistent quality contributions get you noticed by maintainers
+
+**Real targets to contribute to:**
+- shadcn/ui — Ruhith already has context here via Ruixen UI
+- Framer Motion — animation library issues
+- Radix Primitives — accessibility-first component primitives
+- Motion (formerly Framer Motion core)
+- Vaul — the drawer component library
+
+**Challenge:**
+Find one real open source issue in any design system or animation library. Fix it. Submit a PR. Post the PR link. The PR does not need to be merged to count — the quality of the code and the description is the bar.
+
+**The bar:**
+Passing = PR submitted with a real fix, not a trivial change. Great = PR gets a review comment from a maintainer — which means they read it and thought it was worth engaging with.
+
+**Tools:** GitHub, the target library's codebase
+**Time:** 12 min read + variable (issue-dependent)
+
+---
+
+### Lesson 60 — The design engineer interview
+
+**Hook:** You can build anything Rauno ships. Now get hired to do it.
+
+**Concept:**
+The design engineer interview is different from a standard software engineer or product designer interview. Companies like Vercel, Linear, Arc, Figma, and Loom are hiring for a specific combination: strong visual taste + strong implementation ability + the judgment to know which details matter. The interview tests all three. Understanding what is being evaluated — and how to demonstrate it — is a skill in itself.
+
+**What companies actually test:**
+
+**The take-home (most common format):**
+Build a specific UI component or interaction in 3–5 days. They are evaluating: Does it feel great? Is the code production-quality? Did you make interesting design decisions? Did you sweat the details?
+
+**The live coding session:**
+Build something in 45–60 minutes while explaining your thinking. They are evaluating: How do you break down a problem? What do you prioritize? Do you think about edge cases?
+
+**The portfolio review:**
+Walk through 2–3 projects. They ask "why did you make this decision?" for every interesting detail. They want to hear design thinking, not just feature descriptions.
+
+**The taste questions:**
+"What UI have you seen recently that impressed you, and why?" — this is a taste filter. Generic answers ("I like Linear's design") fail. Specific answers ("Linear's priority selector uses a drag interaction that has a velocity threshold that determines whether you're reordering or just picking up the item — and the visual feedback during that decision window is a 100ms moment that most people miss") pass.
+
+**Key concepts:**
+- Take-home strategy: do the obvious thing well, then add one unexpected detail that shows taste
+- The "delight detail": one thing they didn't ask for that makes them smile
+- Portfolio framing: lead with the interaction, not the brief
+- Code quality signals: TypeScript, proper component composition, accessibility, no hacky CSS
+- The taste question answer framework: specific interaction → specific decision → why it matters
+- Salary negotiation: design engineers are rare — price accordingly
+
+**Challenge:**
+Do a mock take-home interview. The brief: "Build a notification center component. It should have: a bell icon with unread count, a dropdown of notifications, mark as read functionality, and clear all. You have 48 hours." Build it as if you were actually submitting it. Then add one delight detail beyond the brief. Post the result with a written breakdown of every design decision — including the ones you made that weren't asked for.
+
+**The bar:**
+Passing = brief fully met, production-quality code, one delight detail. Great = the delight detail is something that makes someone who sees it say "I didn't ask for that but I'm glad it's there" — it demonstrates that you think like a designer, not just an implementer.
+
+**Tools:** All previous lessons
+**Time:** 15 min read + 480 min challenge (the mock take-home is the real thing)
+
+---
+
+## Appendix A — The full curriculum at a glance
+
+| # | Lesson | Phase | Key skill |
+|---|---|---|---|
+| 01 | Why interfaces feel good or bad | Seeing | Observation |
+| 02 | Anatomy of a micro-interaction | Seeing | Framework |
+| 03 | Duration | Seeing | Timing |
+| 04 | Easing | Seeing | Motion theory |
+| 05 | Spring physics | Seeing | Physics |
+| 06 | Color systems | Seeing | OKLCH |
+| 07 | Typography | Seeing | Type systems |
+| 08 | Spacing | Seeing | 8pt grid |
+| 09 | Hover states | Motion craft | CSS interaction |
+| 10 | Loading states | Motion craft | Perceived perf |
+| 11 | Button feedback | Motion craft | Press states |
+| 12 | AnimatePresence | Motion craft | Exit animations |
+| 13 | Shared layout | Motion craft | layoutId |
+| 14 | Stagger | Motion craft | Choreography |
+| 15 | Form interactions | Motion craft | Input design |
+| 16 | Gestures | Motion craft | Drag/throw |
+| 17 | Scroll interactions | Motion craft | useScroll |
+| 18 | State machines | Motion craft | All states |
+| 19 | Clip-path | Motion craft | CSS reveals |
+| 20 | Robustness | Motion craft | Production quality |
+| 21 | SVG fundamentals | SVG & CSS | Path drawing |
+| 22 | SVG path animation | SVG & CSS | stroke-dashoffset |
+| 23 | SVG morphing | SVG & CSS | Shape transitions |
+| 24 | SVG filters | SVG & CSS | feGaussianBlur |
+| 25 | Canvas API | SVG & CSS | Generative UI |
+| 26 | Custom cursor | SVG & CSS | Pointer design |
+| 27 | Magnetic elements | SVG & CSS | Proximity physics |
+| 28 | CSS @property | SVG & CSS | Impossible CSS |
+| 29 | Sound design | SVG & CSS | Web Audio API |
+| 30 | Dark mode | SVG & CSS | OKLCH dark system |
+| 31 | Visual hierarchy | Design foundations | Attention |
+| 32 | Gestalt principles | Design foundations | Perception |
+| 33 | Border radius + shadows | Design foundations | Depth language |
+| 34 | Iconography | Design foundations | Icon systems |
+| 35 | Accessibility | Design foundations | Inclusive design |
+| 36 | Responsive design | Design foundations | Fluid CSS |
+| 37 | Developing taste | Identity | Meta-skill |
+| 38 | Performance | Identity | 60fps |
+| 39 | Design system | Identity | Token architecture |
+| 40 | Capstone component | Identity | Reverse engineering |
+| 41 | Building in public | Identity | Content strategy |
+| 42 | Interface guidelines | Identity | Philosophy |
+| 43 | Portfolio | Identity | Personal brand |
+| 44 | Free tool strategy | Identity | Distribution |
+| 45 | Teardown method | Identity | Content format |
+| 46 | Email list strategy | Identity | Owned audience |
+| 47 | Monetization | Identity | Business model |
+| 48 | Community | Identity | Network |
+| 49 | Advanced Framer Motion | Identity | Deep craft |
+| 50 | Ship your product | Identity | Everything |
+| 51 | Disney's 12 principles applied to UI | The Ceiling | Animation theory |
+| 52 | Variable fonts | The Ceiling | Typography motion |
+| 53 | View Transitions API | The Ceiling | Native browser animation |
+| 54 | React Three Fiber | The Ceiling | 3D on the web |
+| 55 | Rive — production animation files | The Ceiling | Interactive animation |
+| 56 | Composition and layout theory | The Ceiling | Spatial design |
+| 57 | Motion design principles from film | The Ceiling | Transition grammar |
+| 58 | Design critique | The Ceiling | Feedback culture |
+| 59 | Contributing to open source | The Ceiling | Career leverage |
+| 60 | The design engineer interview | The Ceiling | Getting hired |
+
+---
+
+## Appendix B — Comparison: this curriculum vs animations.dev
+
+| Dimension | animations.dev (Emil) | This curriculum |
+|---|---|---|
+| Price | $199 | Free |
+| Motion theory | Deep | Deep |
+| CSS animations | Good | Good + clip-path + @property |
+| Framer Motion | Deep | Deep + advanced patterns |
+| SVG | Walkthroughs | Full phase (6 lessons) |
+| Canvas | Not covered | Full lesson |
+| Color systems | Not covered | Full OKLCH lesson |
+| Typography | Not covered | Full lesson |
+| Spacing | Not covered | Full lesson |
+| Dark mode | Not covered | Full lesson |
+| Accessibility | Brief | Full lesson |
+| Sound design | Not covered | Full lesson |
+| Playground | Read-along | Live editable (Sandpack) |
+| Challenges | Not included | Every lesson |
+| Portfolio building | Not included | 5 lessons |
+| Audience building | Not included | 6 lessons |
+| Product launch | Not included | Final lesson |
+| Total depth | Animation specialist | Full design engineer |
+
+---
+
+## Appendix C — What this produces
+
+Someone who completes all 60 lessons and all 60 challenges will be able to:
+
+- Build any animation they see on Linear, Vercel, Arc, or Raycast from scratch
+- Design a complete OKLCH-based color system for any product
+- Animate SVG paths, morph shapes, and apply SVG filters for impossible effects
+- Build particle systems and generative backgrounds with Canvas
+- Build interactive 3D scenes with React Three Fiber
+- Animate variable fonts in response to scroll, cursor, and state
+- Use the View Transitions API for native browser morphing
+- Create interactive multi-state animations with Rive
+- Apply Disney's 12 animation principles deliberately to UI components
+- Apply film editing grammar to page transitions
+- Design a complete, accessible component system with design tokens
+- Write publicly about UI craft in a format that earns shares
+- Give precise, structured design critiques
+- Contribute meaningfully to open source design systems
+- Have a portfolio that demonstrates craft before a word is read
+- Have an email list of people who want what they build
+- Have a deployed product generating revenue
+- Pass a design engineer interview at Vercel, Linear, or Arc
+
+**That is a complete design engineer.**
+
+The difference between finishing this curriculum and finishing animations.dev:
+Emil teaches you to think about motion. This teaches you to think about everything — and then gets you hired.
+
+---
+
+*Last updated: May 2026*
+*Platform: uicraft.dev*
+*Total lessons: 60 | Duration: 12 months | Cadence: 1/week*
+*Author: Ruhith (Sri Somanaath G)*
+
+> "The details are not the details. They make the design." — Charles Eames
